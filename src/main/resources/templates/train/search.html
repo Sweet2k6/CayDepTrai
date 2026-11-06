@@ -7,13 +7,11 @@
 
 <main data-kind="train">
     <div class="container">
-        <div class="page-head">
-            <div class="crumbs"><a th:href="@{/}">Trang chủ</a> / Vé tàu hỏa</div>
-            <h1>Tìm vé tàu hỏa</h1>
-            <p class="text-soft mb-3">Tuyến đường sắt Thống Nhất Bắc – Nam và các tuyến nhánh.</p>
-        </div>
+        <div th:replace="~{fragments/scene :: head('train', 'Vé tàu hỏa', ${returnStage} ? 'Chọn chuyến tàu về' : 'Tìm vé tàu hỏa', 'Tuyến đường sắt Thống Nhất Bắc – Nam và các tuyến nhánh.')}"></div>
 
-        <form class="panel search-bar mb-4" th:action="@{/tau-hoa}" method="get" data-od="sFrom,sTo">
+        <form class="panel search-bar mb-4" th:action="@{/tau-hoa}" method="get" data-od="sFrom,sTo" data-search-form>
+            <input type="hidden" name="chieu" value="ve" th:if="${returnStage}">
+            <th:block th:unless="${returnStage}"><div th:replace="~{fragments/roundtrip :: modeToggle('s', ${roundTrip})}"></div></th:block>
             <div class="row align-items-end">
                 <div class="col-md-6 col-lg-3">
                     <label class="form-label" for="sFrom">Ga đi</label>
@@ -37,11 +35,14 @@
                     </div>
                 </div>
                 <div class="col-md-6 col-lg">
-                    <label class="form-label" for="sDate">Ngày đi</label>
+                    <label class="form-label" for="sDate" th:text="${returnStage} ? 'Ngày về' : 'Ngày đi'">Ngày đi</label>
                     <div class="input-icon"><i class="bi bi-calendar3"></i>
-                        <input class="form-control" type="date" id="sDate" name="date" required
+                        <input class="form-control" type="date" id="sDate" name="date" required data-depart-date
                                th:value="${date}" th:min="${today}" th:max="${maxDate}">
                     </div>
+                </div>
+                <div class="col-md-6 col-lg" th:unless="${returnStage}">
+                    <div th:replace="~{fragments/roundtrip :: returnField('sReturn', ${returnDate}, ${date}, ${maxDate})}"></div>
                 </div>
                 <div class="col-md-6 col-lg-auto d-grid">
                     <button class="btn btn-rail btn-lg" type="submit"><i class="bi bi-search me-2"></i>Tìm chuyến</button>
@@ -53,10 +54,12 @@
             <i class="bi bi-exclamation-circle"></i><div th:text="${searchError}">Lỗi</div>
         </div>
 
+        <div th:replace="~{fragments/roundtrip :: banner('train')}"></div>
+
         <th:block th:if="${searched and searchError == null}">
             <div class="date-strip mb-3" th:if="${days != null}">
                 <a class="date-chip" th:each="d : ${days}" th:classappend="${d == date} ? 'active' : ''"
-                   th:href="@{/tau-hoa(from=${from},to=${to},date=${d})}">
+                   th:href="@{/tau-hoa(from=${from},to=${to},date=${d})} + ${legParams}">
                     <small th:text="${@fmt.weekday(d)}">Thứ Hai</small>
                     <strong th:text="${#temporals.format(d, 'dd/MM')}">01/01</strong>
                 </a>
@@ -87,6 +90,7 @@
 
             <div id="trip-list">
             <div th:each="t, st : ${trips}" class="trip-ticket" th:style="'animation-delay:' + ${st.index * 0.06} + 's'"
+                 th:classappend="${tooEarly[t.id]} ? 'is-dim' : ''"
                  th:attr="data-dep=${t.departureMinuteOfDay},data-dur=${t.durationMinutes},data-price=${minPrice[t.id]},data-classes=${#strings.listJoin(classes[t.id].![token], ' ')}">
                 <div class="main">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -126,9 +130,13 @@
                         <span class="seat-meter"><span th:style="'width:' + ${available[t.id] * 100 / t.capacity} + '%'"></span></span>
                         <th:block th:text="'Còn ' + ${available[t.id]} + '/' + ${t.capacity}">còn</th:block>
                     </span>
-                    <a th:if="${!closed[t.id] and available[t.id] > 0}" class="btn btn-rail" th:href="@{/tau-hoa/chuyen/{id}(id=${t.id})}">Chọn chỗ</a>
+                    <a th:if="${!closed[t.id] and !tooEarly[t.id] and available[t.id] >= (returnStage ? requiredSeats : 1)}" class="btn btn-rail"
+                       th:href="@{/tau-hoa/chuyen/{id}(id=${t.id})} + ${legQuery}"
+                       th:text="${returnStage} ? 'Chọn chuyến về' : 'Chọn chỗ'">Chọn chỗ</a>
                     <span th:if="${closed[t.id]}" class="pill">Đã đóng bán</span>
-                    <span th:if="${!closed[t.id] and available[t.id] == 0}" class="pill">Hết chỗ</span>
+                    <span th:if="${!closed[t.id] and tooEarly[t.id]}" class="pill" title="Chuyến này chạy trước khi chuyến đi của bạn đến nơi">Trước giờ bạn đến</span>
+                    <span th:if="${!closed[t.id] and !tooEarly[t.id] and available[t.id] == 0}" class="pill">Hết chỗ</span>
+                    <span th:if="${returnStage and !closed[t.id] and !tooEarly[t.id] and available[t.id] > 0 and available[t.id] < requiredSeats}" class="pill">Không đủ chỗ</span>
                 </div>
             </div>
             </div>
@@ -146,7 +154,7 @@
                 <p class="text-soft">Thử chọn ngày khác trên dải lịch, hoặc chọn một tuyến đang khai thác:</p>
                 <div class="d-flex flex-wrap gap-2 justify-content-center" th:if="${routes != null}">
                     <a class="pill pill-train" th:each="r : ${routes}"
-                       th:href="@{/tau-hoa(from=${r[0]},to=${r[1]},date=${date})}"
+                       th:href="@{/tau-hoa(from=${r[0]},to=${r[1]},date=${date})} + ${legParams}"
                        th:text="${r[0]} + ' → ' + ${r[1]}">A → B</a>
                 </div>
             </div>

@@ -91,12 +91,13 @@ a { text-decoration: none; }
   font-weight: 800; font-size: 1.28rem; letter-spacing: -.03em; color: var(--ink);
 }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 10px; flex: none;
-  display: grid; place-items: center;
-  background: conic-gradient(from 210deg, var(--rail), var(--rail-2), var(--coach-2), var(--rail));
-  color: #fff; font-size: 1rem;
-  box-shadow: 0 4px 12px -4px rgba(11, 122, 117, .6);
+  width: 40px; height: 40px; border-radius: 50%; flex: none; display: block;
+  object-fit: contain; background: #fff; padding: 1px;
+  box-shadow: 0 0 0 2px #fff, 0 6px 16px -6px rgba(11, 122, 117, .7);
+  transition: transform .7s var(--ease), box-shadow .3s;
 }
+.brand:hover .brand-mark { transform: rotate(360deg) scale(1.06); box-shadow: 0 0 0 2px #fff, 0 0 0 5px rgba(14, 150, 144, .35), 0 8px 20px -6px rgba(11, 122, 117, .8); }
+.site-foot .brand-mark { width: 48px; height: 48px; }
 .site-nav .nav-link {
   color: var(--ink-2); font-weight: 600; font-size: .95rem;
   padding: 8px 14px !important; border-radius: 999px; transition: background .2s, color .2s;

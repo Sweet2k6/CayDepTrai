@@ -122,4 +122,26 @@ public class BusPassengerForm {
     public boolean isDoorPickup() {
         return BusFareCalculator.DOOR_PICKUP.equals(pickupPoint);
     }
+
+    /**
+     * Ban sao cho chieu ve cua ve khu hoi: giu nguoi lien he, hanh khach, hanh ly.
+     * Diem don / tra de trong vi chieu ve di theo huong nguoc lai.
+     */
+    public BusPassengerForm copyForReturn() {
+        BusPassengerForm f = new BusPassengerForm();
+        f.setContactName(contactName);
+        f.setContactPhone(contactPhone);
+        f.setContactEmail(contactEmail);
+        f.setLuggageKg(luggageKg);
+        f.setNote(note);
+        for (BusPassengerItem p : passengers) {
+            BusPassengerItem c = new BusPassengerItem();
+            c.setFullName(p.getFullName());
+            c.setType(p.getType());
+            c.setBirthYear(p.getBirthYear());
+            c.setPhone(p.getPhone());
+            f.getPassengers().add(c);
+        }
+        return f;
+    }
 }

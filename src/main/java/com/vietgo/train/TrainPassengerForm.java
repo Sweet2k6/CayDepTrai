@@ -60,4 +60,22 @@ public class TrainPassengerForm {
     public void setPassengers(List<TrainPassengerItem> passengers) {
         this.passengers = passengers;
     }
+
+    /** Ban sao cho chieu ve cua ve khu hoi: giu nguoi lien he va hanh khach, bo thong tin cho ngoi. */
+    public TrainPassengerForm copyForReturn() {
+        TrainPassengerForm f = new TrainPassengerForm();
+        f.setContactName(contactName);
+        f.setContactPhone(contactPhone);
+        f.setContactEmail(contactEmail);
+        for (TrainPassengerItem p : passengers) {
+            TrainPassengerItem c = new TrainPassengerItem();
+            c.setFullName(p.getFullName());
+            c.setType(p.getType());
+            c.setBirthDate(p.getBirthDate());
+            c.setIdNumber(p.getIdNumber());
+            c.setStudentCardNo(p.getStudentCardNo());
+            f.getPassengers().add(c);
+        }
+        return f;
+    }
 }

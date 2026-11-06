@@ -1,0 +1,49 @@
+# =====================================================================
+#  VietGo - dong goi de chay online (Hugging Face Spaces)
+#  Mot container gom: SQL Server 2022 Express + ung dung Spring Boot.
+#  Khong mo cong SQL Server ra ngoai, chi mo cong web 8080.
+# =====================================================================
+
+# ---- 1. Build file jar ----
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q dependency:go-offline
+COPY src ./src
+RUN mvn -q clean package -DskipTests
+
+# ---- 2. Lay Java 17 runtime ----
+FROM eclipse-temurin:17-jre AS jre
+
+# ---- 3. SQL Server + ung dung ----
+FROM mcr.microsoft.com/mssql/server:2022-latest
+USER root
+
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+COPY --from=jre /opt/java/openjdk /opt/java/openjdk
+
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+COPY database/01_create_database.sql /app/01_create_database.sql
+COPY docker/start.sh /app/start.sh
+
+# Hugging Face chay container bang user id 1000
+RUN sed -i 's/\r$//' /app/start.sh /app/01_create_database.sql \
+ && chmod +x /app/start.sh \
+ && (id -u 1000 >/dev/null 2>&1 || useradd -m -u 1000 user) \
+ && mkdir -p /var/opt/mssql \
+ && chown -R 1000:0 /var/opt/mssql /app \
+ && chmod -R g+rwX /var/opt/mssql
+
+ENV ACCEPT_EULA=Y \
+    MSSQL_PID=Express \
+    MSSQL_SA_PASSWORD=VietGo#Cloud2026 \
+    MSSQL_MEMORY_LIMIT_MB=2048 \
+    TZ=Asia/Ho_Chi_Minh \
+    SPRING_THYMELEAF_CACHE=true \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40"
+
+USER 1000
+EXPOSE 8080
+CMD ["/app/start.sh"]

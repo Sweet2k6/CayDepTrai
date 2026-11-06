@@ -7,6 +7,8 @@
   function $$(sel, r) { return Array.prototype.slice.call((r || document).querySelectorAll(sel)); }
 
   var max = Number(root.getAttribute("data-max")) || 6;
+  /* Chiều về của vé khứ hồi: phải chọn đúng số chỗ bằng chiều đi */
+  var exact = root.getAttribute("data-exact") === "true";
   var unit = root.getAttribute("data-unit") || "chỗ";
   var form = document.getElementById("seat-form");
   var hidden = document.getElementById("seat-inputs");
@@ -81,7 +83,7 @@
     });
     countEl.textContent = selected.length + "/" + max;
     animateTotal(total);
-    if (submit) submit.disabled = selected.length === 0;
+    if (submit) submit.disabled = exact ? selected.length !== max : selected.length === 0;
     if (emptyNote) emptyNote.style.display = selected.length ? "none" : "";
 
     /* số chỗ đang chọn trên từng toa */
@@ -106,7 +108,8 @@
       seat.setAttribute("aria-pressed", "false");
     } else {
       if (selected.length >= max) {
-        VG.toast("Mỗi lần đặt tối đa " + max + " " + unit + ".", "error");
+        VG.toast(exact ? "Chiều về cần đúng " + max + " " + unit + ", bằng số khách của chiều đi."
+                       : "Mỗi lần đặt tối đa " + max + " " + unit + ".", "error");
         return;
       }
       selected.push({

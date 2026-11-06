@@ -45,7 +45,8 @@
                     <tbody>
                     <tr th:each="b : ${bookings}">
                         <td><a class="fw-bold num" th:href="@{/don-hang/{c}(c=${b.code})}" th:text="${b.code}">code</a>
-                            <div class="small text-soft" th:text="${@fmt.dateTime(b.createdAt)}">tạo</div></td>
+                            <div class="small text-soft" th:text="${@fmt.dateTime(b.createdAt)}">tạo</div>
+                            <span class="rt-badge sm mt-1" th:if="${b.roundTrip}"><i class="bi bi-arrow-repeat"></i><th:block th:text="'Khứ hồi · ' + ${b.tripLeg.label}">Khứ hồi</th:block></span></td>
                         <td><span class="pill" th:classappend="${b.train} ? 'pill-train' : 'pill-bus'" th:text="${b.train} ? 'Tàu' : 'Xe'">Tàu</span></td>
                         <td class="small"><div th:text="${b.origin} + ' → ' + ${b.destination}">A → B</div><div class="text-soft" th:text="${b.vehicleName} + ' · ' + ${b.passengerCount} + ' khách'">v</div></td>
                         <td class="small" th:text="${@fmt.dateTime(b.departureTime)}">t</td>

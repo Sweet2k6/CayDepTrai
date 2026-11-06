@@ -8,6 +8,96 @@
 <main>
     <!-- ======================= HERO ======================= -->
     <section class="hero">
+        <!-- Phong canh dong: bau troi dem, nui, bien, doan tau chay ngang (moi lop truot voi toc do khac nhau) -->
+        <div class="landscape" aria-hidden="true">
+            <svg class="ls-layer" data-depth="0.06" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+                <defs>
+                    <radialGradient id="lsMoonGlow"><stop offset="0" stop-color="#FDF2DC" stop-opacity=".5"/><stop offset="1" stop-color="#FDF2DC" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="lsShoot" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+                </defs>
+                <circle th:each="i : ${#numbers.sequence(1, 54)}" class="ls-star"
+                        th:attr="cx=${(i * 211) % 1440},cy=${18 + (i * 137) % 330},r=${0.7 + (i % 3) * 0.55}"
+                        th:style="'animation-delay:' + ${(i % 9) * 0.45} + 's;animation-duration:' + ${2.6 + (i % 5) * 0.5} + 's'"/>
+                <path class="ls-shooting" d="M980,60 L760,170"/>
+                <circle class="ls-moon" cx="1170" cy="100" r="80" fill="url(#lsMoonGlow)"/>
+                <circle cx="1170" cy="100" r="27" fill="#FDF2DC" opacity=".92"/>
+                <circle cx="1181" cy="92" r="23" fill="#14213D" opacity=".35"/>
+            </svg>
+            <svg class="ls-layer" data-depth="0.1" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+                <g class="ls-drift-1"><g class="ls-cloud"><ellipse cx="120" cy="250" rx="110" ry="22"/><ellipse cx="170" cy="234" rx="64" ry="24"/></g></g>
+                <g class="ls-drift-2"><g class="ls-cloud"><ellipse cx="0" cy="330" rx="150" ry="20"/><ellipse cx="50" cy="316" rx="80" ry="22"/></g></g>
+                <g class="ls-drift-3"><g class="ls-cloud"><ellipse cx="40" cy="170" rx="70" ry="14"/><ellipse cx="70" cy="160" rx="40" ry="15"/></g></g>
+                <path class="ls-bird" d="M0,300 q6,-6 12,0 q6,-6 12,0"/>
+                <path class="ls-bird b2" d="M0,270 q5,-5 10,0 q5,-5 10,0"/>
+            </svg>
+            <svg class="ls-layer" data-depth="0.18" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+                <path d="M0,585 L80,530 L150,560 L240,488 L330,548 L420,470 L510,540 L600,500 L690,552 L780,478 L870,530 L960,462 L1050,520 L1140,488 L1230,540 L1320,500 L1440,548 L1440,760 L0,760 Z" fill="#1B2C52" opacity=".9"/>
+                <path d="M240,488 L262,506 L250,504 L232,500 Z M420,470 L446,492 L430,488 L408,482 Z M960,462 L988,486 L970,482 L948,476 Z" fill="#DCE6F5" opacity=".35"/>
+            </svg>
+            <svg class="ls-layer" data-depth="0.26" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+                <defs>
+                    <linearGradient id="lsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E9690" stop-opacity=".45"/><stop offset="1" stop-color="#0B3B5A" stop-opacity=".2"/></linearGradient>
+                    <linearGradient id="lsBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FCE7A7" stop-opacity=".8"/><stop offset="1" stop-color="#FCE7A7" stop-opacity="0"/></linearGradient>
+                </defs>
+                <path d="M860,630 C990,622 1140,618 1440,612 L1440,760 L860,760 Z" fill="url(#lsSea)"/>
+                <path class="ls-wave" d="M900,646 C1000,640 1100,650 1200,642 S1380,640 1440,646"/>
+                <path class="ls-wave w2" d="M940,668 C1040,662 1140,672 1240,664 S1400,662 1440,668"/>
+                <path class="ls-wave w3" d="M980,690 C1080,684 1180,694 1280,686 S1420,684 1440,690"/>
+                <!-- ngon hai dang + thuyen -->
+                <g transform="translate(1236,572)">
+                    <polygon class="ls-beam" points="8,5 -170,-14 -170,24" fill="url(#lsBeam)"/>
+                    <path d="M2,58 L5,8 L11,8 L14,58 Z" fill="#E7EDF7" opacity=".9"/>
+                    <rect x="3" y="24" width="10" height="6" fill="#C93A4E" opacity=".8"/>
+                    <rect x="1" y="2" width="14" height="7" rx="2" fill="#26365A"/>
+                    <circle class="ls-lamp" cx="8" cy="5.5" r="3"/>
+                </g>
+                <g transform="translate(1080,630)">
+                    <g class="ls-boat">
+                        <path d="M0,10 L40,10 L33,20 L7,20 Z" fill="#0d1730"/>
+                        <path d="M20,10 L20,-18 L36,6 Z" fill="#F2AE2B" opacity=".85"/>
+                    </g>
+                </g>
+            </svg>
+            <svg class="ls-layer" data-depth="0.34" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+                <path d="M0,650 C120,612 240,622 360,640 C480,658 570,612 690,620 C810,628 880,652 980,664 L980,760 L0,760 Z" fill="#132242"/>
+                <g fill="#0f1c38">
+                    <path d="M120,640 l10,-30 l10,30 z"/><path d="M138,642 l8,-24 l8,24 z"/>
+                    <path d="M520,628 l11,-32 l11,32 z"/><path d="M540,630 l8,-22 l8,22 z"/>
+                    <path d="M760,632 l10,-28 l10,28 z"/>
+                </g>
+                <!-- xe khach chay tren duong doi -->
+                <g class="ls-bus">
+                    <g transform="translate(0,624)">
+                        <rect x="0" y="0" width="54" height="20" rx="5" fill="#F2AE2B"/>
+                        <rect x="5" y="4" width="34" height="7" rx="2" fill="#14213D" opacity=".75"/>
+                        <rect x="42" y="4" width="8" height="9" rx="2" fill="#FCE7A7"/>
+                        <circle class="ls-wheel" cx="13" cy="21" r="4" fill="#0d1730" stroke="#556" stroke-width="1"/>
+                        <circle class="ls-wheel" cx="42" cy="21" r="4" fill="#0d1730" stroke="#556" stroke-width="1"/>
+                    </g>
+                </g>
+            </svg>
+            <svg class="ls-layer" data-depth="0.42" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice">
+                <rect x="0" y="706" width="1440" height="60" fill="#0c1630"/>
+                <line x1="0" y1="708" x2="1440" y2="708" stroke="#2C4472" stroke-width="3"/>
+                <line x1="0" y1="712" x2="1440" y2="712" stroke="#9fb0cc" stroke-width="10" stroke-dasharray="3 14" opacity=".25"/>
+                <!-- doan tau dem: dau may + 4 toa, cua so sang den -->
+                <g class="ls-train">
+                    <g class="ls-smoke"><circle cx="82" cy="666" r="5"/><circle cx="82" cy="666" r="5"/><circle cx="82" cy="666" r="5"/></g>
+                    <path d="M0,678 h88 a22,22 0 0 1 22,22 v4 h-110 z" fill="#0E9690"/>
+                    <rect x="10" y="684" width="56" height="8" rx="2" fill="#FCE7A7" class="ls-window"/>
+                    <path d="M88,684 h12 a14,14 0 0 1 8,12 h-20 z" fill="#14213D" opacity=".8"/>
+                    <circle cx="106" cy="699" r="2.5" fill="#FFF7E0"/>
+                    <g th:each="c : ${#numbers.sequence(1, 4)}" th:attr="transform='translate(' + ${-96 * c} + ',0)'">
+                        <rect x="4" y="680" width="88" height="24" rx="5" fill="#1F3B63"/>
+                        <rect x="4" y="696" width="88" height="3" fill="#0E9690"/>
+                        <rect x="10" y="685" width="14" height="8" rx="2" class="ls-window" th:style="'animation-delay:' + ${c * 0.3} + 's'"/>
+                        <rect x="30" y="685" width="14" height="8" rx="2" class="ls-window" th:style="'animation-delay:' + ${c * 0.5} + 's'"/>
+                        <rect x="50" y="685" width="14" height="8" rx="2" class="ls-window"/>
+                        <rect x="70" y="685" width="14" height="8" rx="2" class="ls-window" th:style="'animation-delay:' + ${c * 0.2} + 's'"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
         <div class="container">
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-7">
@@ -34,6 +124,7 @@
                         <!-- Tim ve tau -->
                         <form id="pane-train" class="search-pane show" th:action="@{/tau-hoa}" method="get"
                               data-od="tFrom,tTo" data-kind="train">
+                            <div th:replace="~{fragments/roundtrip :: modeToggle('t', false)}"></div>
                             <div class="od-row mb-3">
                                 <div>
                                     <label class="form-label" for="tFrom">Ga đi</label>
@@ -60,15 +151,16 @@
                                 </div>
                             </div>
                             <div class="row g-2 align-items-end">
-                                <div class="col-sm-7">
+                                <div class="col">
                                     <label class="form-label" for="tDate">Ngày đi</label>
                                     <div class="input-icon">
                                         <i class="bi bi-calendar3"></i>
-                                        <input class="form-control" type="date" id="tDate" name="date" required
+                                        <input class="form-control" type="date" id="tDate" name="date" required data-depart-date
                                                th:value="${tomorrow}" th:min="${today}" th:max="${maxDate}">
                                     </div>
                                 </div>
-                                <div class="col-sm-5 d-grid">
+                                <div class="col"><div th:replace="~{fragments/roundtrip :: returnField('tReturn', null, ${today}, ${maxDate})}"></div></div>
+                                <div class="col-12 col-sm-auto d-grid">
                                     <button class="btn btn-rail btn-lg" type="submit"><i class="bi bi-search me-2"></i>Tìm chuyến tàu</button>
                                 </div>
                             </div>
@@ -77,6 +169,7 @@
                         <!-- Tim ve xe -->
                         <form id="pane-bus" class="search-pane" th:action="@{/xe-khach}" method="get"
                               data-od="bFrom,bTo" data-kind="bus">
+                            <div th:replace="~{fragments/roundtrip :: modeToggle('b', false)}"></div>
                             <div class="od-row mb-3">
                                 <div>
                                     <label class="form-label" for="bFrom">Nơi đi</label>
@@ -103,15 +196,16 @@
                                 </div>
                             </div>
                             <div class="row g-2 align-items-end">
-                                <div class="col-sm-7">
+                                <div class="col">
                                     <label class="form-label" for="bDate">Ngày đi</label>
                                     <div class="input-icon">
                                         <i class="bi bi-calendar3"></i>
-                                        <input class="form-control" type="date" id="bDate" name="date" required
+                                        <input class="form-control" type="date" id="bDate" name="date" required data-depart-date
                                                th:value="${tomorrow}" th:min="${today}" th:max="${maxDate}">
                                     </div>
                                 </div>
-                                <div class="col-sm-5 d-grid">
+                                <div class="col"><div th:replace="~{fragments/roundtrip :: returnField('bReturn', null, ${today}, ${maxDate})}"></div></div>
+                                <div class="col-12 col-sm-auto d-grid">
                                     <button class="btn btn-coach btn-lg" type="submit"><i class="bi bi-search me-2"></i>Tìm chuyến xe</button>
                                 </div>
                             </div>

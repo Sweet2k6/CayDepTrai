@@ -18,6 +18,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     boolean existsByCode(String code);
 
+    /** Cac don cung nhom khu hoi (chieu di truoc, chieu ve sau). */
+    List<Booking> findByGroupCodeOrderByIdAsc(String groupCode);
+
     List<Booking> findByUserOrderByCreatedAtDesc(User user);
 
     List<Booking> findByStatusAndHoldExpiresAtBefore(BookingStatus status, LocalDateTime time);

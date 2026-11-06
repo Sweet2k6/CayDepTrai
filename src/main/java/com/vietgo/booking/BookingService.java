@@ -13,6 +13,7 @@ import com.vietgo.common.NotFoundException;
 import com.vietgo.common.PassengerFare;
 import com.vietgo.common.Patterns;
 import com.vietgo.common.RefundQuote;
+import com.vietgo.common.RoundTripRules;
 import com.vietgo.domain.Booking;
 import com.vietgo.domain.BookingStatus;
 import com.vietgo.domain.BusTrip;
@@ -21,6 +22,7 @@ import com.vietgo.domain.SeatLock;
 import com.vietgo.domain.Ticket;
 import com.vietgo.domain.TicketType;
 import com.vietgo.domain.TrainTrip;
+import com.vietgo.domain.TripLeg;
 import com.vietgo.domain.User;
 import com.vietgo.repository.BookingRepository;
 import com.vietgo.repository.SeatLockRepository;
@@ -102,14 +104,73 @@ public class BookingService {
     //  GIU CHO
     // ===================================================================
 
+    /** Bang gia chieu ve cua ve khu hoi tau (da tru uu dai khu hoi). */
+    public FareQuote quoteTrainReturn(TrainTrip trip, TrainPassengerForm form, LocalDateTime now) {
+        return RoundTripRules.applyReturnDiscount(quoteTrain(trip, form, now));
+    }
+
+    /** Bang gia chieu ve cua ve khu hoi xe (da tru uu dai khu hoi). */
+    public FareQuote quoteBusReturn(BusTrip trip, BusPassengerForm form, long occupied) {
+        return RoundTripRules.applyReturnDiscount(quoteBus(trip, form, occupied));
+    }
+
     @Transactional
     public Booking holdTrain(User user, TrainTrip trip, TrainPassengerForm form, LocalDateTime now) {
+        return createTrainBooking(user, trip, form, now, false);
+    }
+
+    /**
+     * Giu cho ve khu hoi tau: ca hai chieu trong CUNG MOT giao dich.
+     * Neu chieu nao bi mat cho thi khong chieu nao duoc giu. Tra ve don chieu di.
+     */
+    @Transactional
+    public Booking holdTrainRoundTrip(User user, TrainTrip outTrip, TrainPassengerForm outForm,
+                                      TrainTrip backTrip, TrainPassengerForm backForm, LocalDateTime now) {
+        RoundTripRules.checkSameSeatCount(outForm.getPassengers().size(), backForm.getPassengers().size());
+        RoundTripRules.checkReturnAfterOutbound(outTrip.getArrivalTime(), backTrip.getDepartureTime());
+        Booking out = leg("Chiều đi", () -> createTrainBooking(user, outTrip, outForm, now, false));
+        Booking back = leg("Chiều về", () -> createTrainBooking(user, backTrip, backForm, now, true));
+        return linkRoundTrip(out, back);
+    }
+
+    @Transactional
+    public Booking holdBusRoundTrip(User user, BusTrip outTrip, BusPassengerForm outForm,
+                                    BusTrip backTrip, BusPassengerForm backForm, LocalDateTime now) {
+        RoundTripRules.checkSameSeatCount(outForm.getPassengers().size(), backForm.getPassengers().size());
+        RoundTripRules.checkReturnAfterOutbound(outTrip.getArrivalTime(), backTrip.getDepartureTime());
+        Booking out = leg("Chiều đi", () -> createBusBooking(user, outTrip, outForm, now, false));
+        Booking back = leg("Chiều về", () -> createBusBooking(user, backTrip, backForm, now, true));
+        return linkRoundTrip(out, back);
+    }
+
+    /** Gan ten chieu vao thong bao loi de khach biet chieu nao gap van de. */
+    private Booking leg(String name, java.util.function.Supplier<Booking> action) {
+        try {
+            return action.get();
+        } catch (BusinessException e) {
+            throw new BusinessException(name + ": " + e.getMessage());
+        }
+    }
+
+    private Booking linkRoundTrip(Booking out, Booking back) {
+        out.setGroupCode(out.getCode());
+        out.setTripLeg(TripLeg.OUTBOUND);
+        back.setGroupCode(out.getCode());
+        back.setTripLeg(TripLeg.RETURN);
+        back.setHoldExpiresAt(out.getHoldExpiresAt());
+        log.info("Ve khu hoi {}: chieu di {} + chieu ve {} ({}d)", out.getCode(), out.getCode(), back.getCode(),
+                out.getTotalAmount() + back.getTotalAmount());
+        return out;
+    }
+
+    private Booking createTrainBooking(User user, TrainTrip trip, TrainPassengerForm form, LocalDateTime now,
+                                       boolean returnLeg) {
         trainValidator.checkTripOpen(trip, now);
         List<String> seats = form.getPassengers().stream().map(TrainPassengerItem::getSeatKey).toList();
         trainValidator.checkSeatSelection(trip, seats,
                 new HashSet<>(lockRepo.findTaken(TicketType.TRAIN, trip.getId(), seats)));
 
-        FareQuote quote = quoteTrain(trip, form, now);
+        FareQuote quote = returnLeg ? quoteTrainReturn(trip, form, now) : quoteTrain(trip, form, now);
 
         Booking b = newBooking(user, TicketType.TRAIN, form.getContactName(), form.getContactPhone(),
                 form.getContactEmail(), now.plusMinutes(TRAIN_HOLD_MINUTES));
@@ -135,13 +196,18 @@ public class BookingService {
 
     @Transactional
     public Booking holdBus(User user, BusTrip trip, BusPassengerForm form, LocalDateTime now) {
+        return createBusBooking(user, trip, form, now, false);
+    }
+
+    private Booking createBusBooking(User user, BusTrip trip, BusPassengerForm form, LocalDateTime now,
+                                     boolean returnLeg) {
         busValidator.checkTripOpen(trip, now);
         List<String> seats = form.getPassengers().stream().map(BusPassengerItem::getSeatCode).toList();
         busValidator.checkSeatSelection(trip, seats,
                 new HashSet<>(lockRepo.findTaken(TicketType.BUS, trip.getId(), seats)));
 
         long occupied = lockRepo.countByTicketTypeAndTripId(TicketType.BUS, trip.getId());
-        FareQuote quote = quoteBus(trip, form, occupied);
+        FareQuote quote = returnLeg ? quoteBusReturn(trip, form, occupied) : quoteBus(trip, form, occupied);
 
         Booking b = newBooking(user, TicketType.BUS, form.getContactName(), form.getContactPhone(),
                 form.getContactEmail(), now.plusMinutes(BUS_HOLD_MINUTES));
@@ -244,30 +310,55 @@ public class BookingService {
     //  THANH TOAN
     // ===================================================================
 
+    /**
+     * Thanh toan. Ve khu hoi: thanh toan ca hai chieu cung luc; neu mot chieu khong hop le
+     * (het han, da khoi hanh...) thi khong chieu nao duoc thanh toan.
+     */
     @Transactional
     public Booking pay(String code, User user, PaymentMethod method, LocalDateTime now) {
         Booking b = getForUser(code, user);
         if (method == null) {
             throw new BusinessException("Vui lòng chọn phương thức thanh toán.");
         }
-        if (b.getStatus() == BookingStatus.PAID) {
-            throw new BusinessException("Đơn " + code + " đã được thanh toán trước đó.");
+        List<Booking> group = roundTripGroup(b);
+        for (Booking g : group) {
+            String who = group.size() > 1 ? g.getTripLeg().getLabel() + " – đơn " + g.getCode() : "Đơn " + g.getCode();
+            if (g.getStatus() == BookingStatus.PAID) {
+                throw new BusinessException(who + " đã được thanh toán trước đó.");
+            }
+            if (g.getStatus() == BookingStatus.EXPIRED) {
+                throw new BusinessException(who + " đã hết thời gian giữ chỗ. Vui lòng đặt lại.");
+            }
+            if (g.getStatus() != BookingStatus.HELD) {
+                throw new BusinessException(who + " không ở trạng thái chờ thanh toán.");
+            }
+            if (!now.isBefore(g.getDepartureTime())) {
+                throw new BusinessException(who + ": phương tiện đã khởi hành, không thể thanh toán.");
+            }
         }
-        if (b.getStatus() == BookingStatus.EXPIRED) {
-            throw new BusinessException("Đơn " + code + " đã hết thời gian giữ chỗ. Vui lòng đặt lại.");
+        for (Booking g : group) {
+            g.setStatus(BookingStatus.PAID);
+            g.setPaymentMethod(method);
+            g.setPaidAt(now);
+            g.setHoldExpiresAt(null);
+            log.info("Thanh toan don {} bang {}", g.getCode(), method);
         }
-        if (b.getStatus() != BookingStatus.HELD) {
-            throw new BusinessException("Đơn " + code + " không ở trạng thái chờ thanh toán.");
-        }
-        if (!now.isBefore(b.getDepartureTime())) {
-            throw new BusinessException("Phương tiện đã khởi hành, không thể thanh toán.");
-        }
-        b.setStatus(BookingStatus.PAID);
-        b.setPaymentMethod(method);
-        b.setPaidAt(now);
-        b.setHoldExpiresAt(null);
-        log.info("Thanh toan don {} bang {}", code, method);
         return b;
+    }
+
+    /** Cac don cung ve khu hoi voi don b (chieu di truoc). Don mot chieu: chi gom b. */
+    @Transactional
+    public List<Booking> roundTripGroup(Booking b) {
+        if (b.getGroupCode() == null) return List.of(b);
+        List<Booking> group = bookingRepo.findByGroupCodeOrderByIdAsc(b.getGroupCode());
+        LocalDateTime now = LocalDateTime.now();
+        group.forEach(g -> expireIfNeeded(g, now));
+        return group;
+    }
+
+    /** Tong tien can thanh toan cua ca nhom (cac don dang giu cho). */
+    public long groupHeldTotal(List<Booking> group) {
+        return group.stream().filter(Booking::isHeld).mapToLong(Booking::getTotalAmount).sum();
     }
 
     // ===================================================================
@@ -289,7 +380,11 @@ public class BookingService {
             throw new BusinessException("Đơn " + code + " đã hủy hoặc đã hết hạn giữ chỗ.");
         }
         if (b.getStatus() == BookingStatus.HELD) {
-            markCancelled(b, now, 0, 0, cleanReason == null ? "Khách hủy giữ chỗ" : cleanReason);
+            // Ve khu hoi dang giu cho: huy ca hai chieu (mien phi)
+            String why = cleanReason == null ? "Khách hủy giữ chỗ" : cleanReason;
+            for (Booking g : roundTripGroup(b)) {
+                if (g.isHeld()) markCancelled(g, now, 0, 0, why);
+            }
             return b;
         }
         RefundQuote q = refundQuote(b, now);
@@ -308,9 +403,15 @@ public class BookingService {
         if (b.getStatus() == BookingStatus.CANCELLED || b.getStatus() == BookingStatus.EXPIRED) {
             throw new BusinessException("Đơn " + code + " đã hủy hoặc hết hạn.");
         }
-        long refund = b.getStatus() == BookingStatus.PAID ? b.getTotalAmount() : 0;
-        markCancelled(b, now, 0, refund, reason == null || reason.isBlank()
-                ? "Nhà vận hành hủy đơn – hoàn 100%" : reason.trim());
+        String why = reason == null || reason.isBlank() ? "Nhà vận hành hủy đơn – hoàn 100%" : reason.trim();
+        if (b.getStatus() == BookingStatus.HELD) {
+            // Khong de lai mot chieu khu hoi dang giu cho mot minh
+            for (Booking g : roundTripGroup(b)) {
+                if (g.isHeld()) markCancelled(g, now, 0, 0, why);
+            }
+            return b;
+        }
+        markCancelled(b, now, 0, b.getTotalAmount(), why);
         return b;
     }
 

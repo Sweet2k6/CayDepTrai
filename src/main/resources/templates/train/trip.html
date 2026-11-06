@@ -14,6 +14,7 @@
                 Chọn chỗ
             </div>
             <ol th:replace="~{fragments/layout :: steps(2)}"></ol>
+            <div th:replace="~{fragments/roundtrip :: banner('train')}"></div>
         </div>
 
         <div class="panel panel-pad mb-4">
@@ -51,7 +52,7 @@
             <i class="bi bi-clock-history"></i><div th:text="${closedReason}">Đã đóng bán</div>
         </div>
 
-        <div class="row g-4" data-seatmap th:attr="data-max=${maxSeats}" data-unit="chỗ">
+        <div class="row g-4" data-seatmap th:attr="data-max=${maxSeats},data-exact=${returnStage} ? 'true' : null" data-unit="chỗ">
             <div class="col-lg-8">
                 <div class="panel panel-pad">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -175,8 +176,8 @@
                         <span class="pill pill-train num" id="picked-count">0/6</span>
                     </div>
                     <div class="panel-pad pt-2">
-                        <p class="small text-soft my-3" id="picked-empty">Bấm vào ghế hoặc giường còn trống trên sơ đồ để chọn. Tối đa
-                            <th:block th:text="${maxSeats}">6</th:block> chỗ mỗi lần đặt.</p>
+                        <p class="small text-soft my-3" id="picked-empty">Bấm vào ghế hoặc giường còn trống trên sơ đồ để chọn.
+                            <th:block th:text="${returnStage} ? 'Chiều về cần chọn đúng ' + ${maxSeats} + ' chỗ, bằng số khách của chiều đi.' : 'Tối đa ' + ${maxSeats} + ' chỗ mỗi lần đặt.'">Tối đa 6 chỗ mỗi lần đặt.</th:block></p>
                         <ul class="picked-list" id="picked-list"></ul>
                         <div class="total-row">
                             <span class="fw-semibold">Tạm tính</span>
@@ -186,6 +187,8 @@
 
                         <form id="seat-form" th:action="@{/tau-hoa/dat-ve/chon-ghe}" method="post" th:if="${open and currentUser != null}">
                             <input type="hidden" name="tripId" th:value="${trip.id}">
+                            <input type="hidden" name="chieu" value="ve" th:if="${returnStage}">
+                            <input type="hidden" name="ve" th:value="${returnDate}" th:if="${!returnStage and returnDate != null}">
                             <div id="seat-inputs"></div>
                             <button class="btn btn-rail btn-lg w-100" type="submit" id="seat-submit" disabled>
                                 Tiếp tục <i class="bi bi-arrow-right ms-1"></i>

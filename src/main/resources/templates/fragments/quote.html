@@ -27,6 +27,23 @@
     </table>
 </div>
 
+<!-- Bang phi co nhan tong rieng (dung cho tung chieu cua ve khu hoi) -->
+<div th:fragment="feeTableLabeled(items, total, totalLabel)">
+    <table class="fee-table">
+        <tr th:each="it, st : ${items}" th:style="'animation-delay:' + ${st.index * 0.07} + 's'">
+            <td>
+                <span th:text="${it.label}">Dòng</span>
+                <span class="note" th:if="${it.note != null}" th:text="${it.note}">ghi chú</span>
+            </td>
+            <td th:classappend="${it.discount} ? 'neg' : ''" th:text="${@fmt.money(it.amount)}">0đ</td>
+        </tr>
+    </table>
+    <div class="total-row sub">
+        <span class="fw-semibold" th:text="${totalLabel}">Tạm tính</span>
+        <span class="amount num" th:text="${@fmt.money(total)}">0đ</span>
+    </div>
+</div>
+
 <!-- Bang tong hop phi -->
 <div th:fragment="feeTable(items, total)">
     <table class="fee-table">

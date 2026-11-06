@@ -14,9 +14,15 @@
 
         <div class="row g-4">
             <div class="col-lg-8">
-                <div class="panel mb-4">
+                <th:block th:if="${roundTrip}"><div th:replace="~{fragments/roundtrip :: outboundPanel('bus')}"></div></th:block>
+                <div class="panel mb-4" th:classappend="${roundTrip} ? 'rt-leg-panel' : ''">
                     <div class="panel-head">
-                        <h2 class="h5">Chi tiết giá từng vé</h2>
+                        <div th:if="${roundTrip}">
+                            <span class="rt-badge sm"><i class="bi bi-box-arrow-in-left"></i>Chiều về · giảm <th:block th:text="${discountPercent} + '%'">5%</th:block></span>
+                            <h2 class="h5 mt-2 mb-0"><span th:text="${trip.originCity}">A</span> <i class="bi bi-arrow-right mx-1 text-soft"></i> <span th:text="${trip.destinationCity}">B</span></h2>
+                            <div class="small text-soft" th:text="${trip.operatorName} + ' · ' + ${@fmt.time(trip.departureTime)} + ', ' + ${@fmt.weekday(trip.departureTime)} + ' ' + ${@fmt.date(trip.departureTime)}">giờ</div>
+                        </div>
+                        <h2 class="h5" th:unless="${roundTrip}">Chi tiết giá từng vé</h2>
                         <a class="small fw-semibold" th:href="@{/xe-khach/dat-ve/hanh-khach}"><i class="bi bi-pencil me-1"></i>Sửa thông tin</a>
                     </div>
                     <div class="p-2 p-md-3">
@@ -60,16 +66,17 @@
 
             <div class="col-lg-4">
                 <div class="panel sticky-side">
-                    <div class="summary-trip">
+                    <th:block th:if="${roundTrip}"><th:block th:replace="~{fragments/roundtrip :: side('bus')}"></th:block></th:block>
+                    <div class="summary-trip" th:unless="${roundTrip}">
                         <span class="pill pill-bus mb-2"><i class="bi bi-bus-front"></i><th:block th:text="${trip.operatorName}">Nhà xe</th:block></span>
                         <div class="od"><span th:text="${trip.originCity}">A</span><i class="bi bi-arrow-right text-soft"></i><span th:text="${trip.destinationCity}">B</span></div>
                         <div class="small text-soft mt-1" th:text="${@fmt.time(trip.departureTime)} + ' · ' + ${@fmt.weekday(trip.departureTime)} + ', ' + ${@fmt.date(trip.departureTime)}">giờ</div>
                     </div>
-                    <div class="panel-pad">
-                        <div th:replace="~{fragments/quote :: feeTable(${quote.items}, ${quote.total})}"></div>
+                    <div class="panel-pad" th:classappend="${roundTrip} ? 'pt-0' : ''">
+                        <th:block th:unless="${roundTrip}"><div th:replace="~{fragments/quote :: feeTable(${quote.items}, ${quote.total})}"></div></th:block>
                         <form th:action="@{/xe-khach/dat-ve/giu-cho}" method="post" data-loading class="mt-4">
                             <button class="btn btn-coach btn-lg w-100" type="submit">
-                                <i class="bi bi-lock me-1"></i>Giữ chỗ <th:block th:text="${holdMinutes}">10</th:block> phút
+                                <i class="bi bi-lock me-1"></i><th:block th:text="${roundTrip} ? 'Giữ chỗ cả 2 chiều · ' : 'Giữ chỗ '">Giữ chỗ </th:block><th:block th:text="${holdMinutes}">10</th:block> phút
                             </button>
                         </form>
                         <p class="small text-soft mt-2 mb-0 text-center">Giá động được chốt tại thời điểm giữ chỗ.</p>

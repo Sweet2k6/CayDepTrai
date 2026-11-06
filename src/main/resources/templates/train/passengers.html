@@ -15,6 +15,7 @@
         <form th:action="@{/tau-hoa/dat-ve/hanh-khach}" th:object="${form}" method="post" data-loading novalidate>
             <div class="row g-4">
                 <div class="col-lg-8">
+                    <th:block th:replace="~{fragments/roundtrip :: legNotice('train')}"></th:block>
                     <div class="alert-x error mb-3" th:if="${#fields.hasGlobalErrors()}">
                         <i class="bi bi-exclamation-triangle"></i>
                         <div><div th:each="e : ${#fields.globalErrors()}" th:text="${e}">Lỗi</div></div>
@@ -116,7 +117,7 @@
 
                     <div class="d-flex justify-content-between gap-2 flex-wrap">
                         <a class="btn btn-ghost" th:href="@{/tau-hoa/dat-ve/huy-nhap}"><i class="bi bi-arrow-left me-1"></i>Quay lại chọn chỗ</a>
-                        <button class="btn btn-rail btn-lg" type="submit">Xem giá & xác nhận <i class="bi bi-arrow-right ms-1"></i></button>
+                        <button class="btn btn-rail btn-lg" type="submit"><th:block th:text="${roundTripOutbound} ? 'Tiếp tục chọn chuyến về' : 'Xem giá & xác nhận'">Xem giá & xác nhận</th:block> <i class="bi bi-arrow-right ms-1"></i></button>
                     </div>
                 </div>
 

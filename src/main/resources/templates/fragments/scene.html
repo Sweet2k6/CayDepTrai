@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Dai phong canh dong o dau trang tim chuyen: canh vat troi nguoc, tau / xe dung giua nhu dang chay -->
+<div th:fragment="head(kind, crumb, title, lead)" class="scene-head">
+    <div class="scene" aria-hidden="true">
+        <div class="sc-sun"></div>
+        <div class="sc-clouds"></div>
+        <div class="sc-far"></div>
+        <div class="sc-near"></div>
+        <div class="sc-poles"></div>
+        <div class="sc-ground"></div>
+        <div class="sc-track"></div>
+        <div class="sc-vehicle">
+            <!-- Doan tau -->
+            <svg th:if="${kind == 'train'}" viewBox="0 0 340 74">
+                <g class="puff"><circle cx="292" cy="12" r="4"/><circle cx="292" cy="12" r="4"/><circle cx="292" cy="12" r="4"/></g>
+                <g th:each="x : ${ {4, 114} }" th:attr="transform='translate(' + ${x} + ',0)'">
+                    <rect x="0" y="18" width="104" height="40" rx="8" fill="#0B7A75"/>
+                    <rect x="0" y="44" width="104" height="4" fill="#F2AE2B"/>
+                    <rect class="lit" x="10" y="25" width="16" height="12" rx="3" fill="#FCE7A7"/>
+                    <rect class="lit" x="32" y="25" width="16" height="12" rx="3" fill="#FCE7A7" style="animation-delay:.4s"/>
+                    <rect class="lit" x="54" y="25" width="16" height="12" rx="3" fill="#FCE7A7" style="animation-delay:.8s"/>
+                    <rect class="lit" x="76" y="25" width="16" height="12" rx="3" fill="#FCE7A7" style="animation-delay:.2s"/>
+                    <circle class="wh" cx="22" cy="62" r="7" fill="#14213D" stroke="#9AA8BF" stroke-width="2.5" stroke-dasharray="5 4"/>
+                    <circle class="wh" cx="82" cy="62" r="7" fill="#14213D" stroke="#9AA8BF" stroke-width="2.5" stroke-dasharray="5 4"/>
+                </g>
+                <rect x="108" y="40" width="6" height="6" fill="#14213D"/>
+                <rect x="218" y="40" width="6" height="6" fill="#14213D"/>
+                <path d="M224,18 h76 q32,2 38,32 v8 h-114 z" fill="#0E9690"/>
+                <path d="M300,24 q22,4 30,24 h-30 z" fill="#14213D" opacity=".78"/>
+                <rect class="lit" x="236" y="25" width="18" height="12" rx="3" fill="#FCE7A7"/>
+                <rect class="lit" x="262" y="25" width="18" height="12" rx="3" fill="#FCE7A7" style="animation-delay:.5s"/>
+                <rect x="224" y="44" width="114" height="4" fill="#F2AE2B"/>
+                <circle cx="334" cy="52" r="3" fill="#FFF7E0"/>
+                <circle class="wh" cx="250" cy="62" r="7" fill="#14213D" stroke="#9AA8BF" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <circle class="wh" cx="310" cy="62" r="7" fill="#14213D" stroke="#9AA8BF" stroke-width="2.5" stroke-dasharray="5 4"/>
+            </svg>
+            <!-- Xe khach -->
+            <svg th:if="${kind == 'bus'}" viewBox="0 0 180 82">
+                <rect x="4" y="8" width="168" height="58" rx="13" fill="#F2AE2B"/>
+                <rect x="4" y="46" width="168" height="6" fill="#D9920C"/>
+                <rect class="lit" x="14" y="17" width="24" height="18" rx="3" fill="#14213D" opacity=".75"/>
+                <rect class="lit" x="44" y="17" width="24" height="18" rx="3" fill="#14213D" opacity=".75" style="animation-delay:.4s"/>
+                <rect class="lit" x="74" y="17" width="24" height="18" rx="3" fill="#14213D" opacity=".75" style="animation-delay:.8s"/>
+                <rect x="106" y="17" width="16" height="40" rx="3" fill="#14213D" opacity=".6"/>
+                <path d="M134,14 h22 q12,2 14,18 v6 h-36 z" fill="#14213D" opacity=".82"/>
+                <circle cx="168" cy="56" r="3.5" fill="#FFF7E0"/>
+                <text x="16" y="62" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="9" font-weight="800" fill="#14213D">VietGo</text>
+                <circle class="wh" cx="40" cy="68" r="11" fill="#14213D"/>
+                <circle class="wh" cx="40" cy="68" r="6" fill="none" stroke="#C6CEDB" stroke-width="3" stroke-dasharray="5 4"/>
+                <circle class="wh" cx="140" cy="68" r="11" fill="#14213D"/>
+                <circle class="wh" cx="140" cy="68" r="6" fill="none" stroke="#C6CEDB" stroke-width="3" stroke-dasharray="5 4"/>
+            </svg>
+        </div>
+    </div>
+    <div class="scene-text">
+        <div class="crumbs"><a th:href="@{/}">Trang chủ</a> / <th:block th:text="${crumb}">Vé tàu hỏa</th:block></div>
+        <h1 th:text="${title}">Tìm vé tàu hỏa</h1>
+        <p class="mb-0" th:text="${lead}">Mô tả</p>
+    </div>
+</div>
+
+</body>
+</html>

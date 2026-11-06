@@ -43,6 +43,7 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="code" th:text="${b.code}">TH123</span>
                         <span class="status" th:classappend="'status-' + ${b.status.css}" th:text="${b.status.label}">Trạng thái</span>
+                        <span class="rt-badge sm" th:if="${b.roundTrip}"><i class="bi bi-arrow-repeat"></i><th:block th:text="'Khứ hồi · ' + ${b.tripLeg.label}">Khứ hồi</th:block></span>
                     </div>
                     <div class="fw-semibold mt-1">
                         <span th:text="${b.origin}">A</span> <i class="bi bi-arrow-right text-soft mx-1"></i> <span th:text="${b.destination}">B</span>

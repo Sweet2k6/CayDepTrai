@@ -9,13 +9,8 @@ Công nghệ: **Spring Boot 3.3 · Spring Web MVC · Spring Data JPA · Spring S
 
 **Yêu cầu:** JDK 17 trở lên, Maven 3.8+ (hoặc IntelliJ / Eclipse / NetBeans có sẵn Maven), SQL Server 2017+.
 
-1. Mở SSMS, chạy `database/01_create_database.sql` để tạo database `VietGoDB`.
-2. Mở `src/main/resources/application.properties`, sửa cho khớp máy của bạn:
-   ```properties
-   spring.datasource.username=sa
-   spring.datasource.password=123456
-   ```
-   SQL Server phải bật **TCP/IP, cổng 1433** (SQL Server Configuration Manager → Protocols → TCP/IP → Enabled) và cho phép đăng nhập *SQL Server Authentication*.
+1. Mở SSMS (đăng nhập bằng *Windows Authentication*), chạy `database/01_create_database.sql`. Script tạo database `VietGoDB` và tài khoản riêng cho ứng dụng `vietgo_app` / `VietGo@2026` (đã khớp sẵn với `application.properties`, không cần dùng `sa`).
+2. SQL Server phải bật **TCP/IP, cổng 1433** (SQL Server Configuration Manager → Protocols → TCP/IP → Enabled) và chế độ đăng nhập *SQL Server and Windows Authentication* (SSMS: chuột phải server → Properties → Security). Dùng cổng/instance khác thì đặt biến môi trường `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` hoặc sửa `application.properties`.
 3. Chạy:
    ```bash
    mvn spring-boot:run
@@ -52,6 +47,8 @@ Muốn sinh lại dữ liệu mẫu: chạy `database/02_reset_data.sql` rồi k
 - **Đăng ký lịch hẹn tư vấn**: chọn loại vé, nội dung, hình thức, ngày + khung giờ (hiển thị số chỗ còn lại theo thời gian thực), xem / hủy lịch.
 - **Đặt giữ chỗ**: tìm chuyến → chọn chỗ trên sơ đồ → khai báo hành khách → xem bảng giá chi tiết → giữ chỗ (có đồng hồ đếm ngược) → thanh toán → vé điện tử có mã QR, in vé.
 - Hủy giữ chỗ (miễn phí) hoặc hủy vé đã thanh toán theo chính sách hoàn tiền của từng loại vé.
+- **Vé khứ hồi** (tàu và xe): gạt *Khứ hồi* và chọn ngày về → chọn chiều đi → hệ thống tự tìm chiều về (đảo ga, đúng ngày về, điền sẵn hành khách) → một trang xác nhận cho cả hai chiều → giữ chỗ và thanh toán **một lần**. Chiều về giảm 5% giá vé; chuyến về phải chạy sau giờ đến của chuyến đi và có đúng số chỗ như chiều đi. Hai đơn liên kết bằng `group_code` / `trip_leg`.
+- **Hiệu ứng động**: phong cảnh đêm nhiều lớp (parallax) ở trang chủ, dải phong cảnh có tàu / xe chạy ở trang tìm chuyến, màn hình chờ khi tìm chuyến, thẻ nghiêng theo chuột, nút có vệt sáng, chuyển trang mượt. Tất cả tự tắt khi máy bật chế độ giảm chuyển động.
 
 **Quản trị** (`/admin`)
 - Bảng điều khiển: doanh thu ròng theo loại vé, biểu đồ 7 ngày, đơn mới, lịch tư vấn sắp tới.
@@ -98,6 +95,8 @@ src/main/resources
 └── application.properties
 src/test/java      Kiểm thử đơn vị JUnit 5
 database/          Script SQL Server
+Dockerfile         Bản demo online trên Render (gói miễn phí 512MB, dùng H2)
+docker/            Bản online kèm SQL Server 2022 Express trong cùng container (cần ≥ 2GB RAM)
 ```
 
 ## 5. Lỗi thường gặp

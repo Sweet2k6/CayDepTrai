@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ============ Nut gat Mot chieu / Khu hoi (form tim kiem) ============ -->
+<div th:fragment="modeToggle(prefix, rt)" class="trip-mode" role="radiogroup" aria-label="Loại hành trình">
+    <label class="tm-opt">
+        <input type="radio" th:name="${prefix} + 'Mode'" value="one" th:checked="${!rt}" data-trip-mode="one">
+        <span><i class="bi bi-arrow-right"></i>Một chiều</span>
+    </label>
+    <label class="tm-opt">
+        <input type="radio" th:name="${prefix} + 'Mode'" value="round" th:checked="${rt}" data-trip-mode="round">
+        <span><i class="bi bi-arrow-left-right"></i>Khứ hồi <em class="tm-save">−5% chiều về</em></span>
+    </label>
+</div>
+
+<!-- ============ O nhap ngay ve (an khi chon Mot chieu) ============ -->
+<div th:fragment="returnField(id, returnDate, minDate, maxDate)" class="rt-return" data-return-field
+     th:classappend="${returnDate == null} ? 'is-off' : ''">
+    <label class="form-label" th:for="${id}">Ngày về</label>
+    <div class="input-icon">
+        <i class="bi bi-calendar-check"></i>
+        <input class="form-control" type="date" th:id="${id}" name="ve" th:value="${returnDate}"
+               th:min="${minDate}" th:max="${maxDate}" th:disabled="${returnDate == null}"
+               th:required="${returnDate != null}">
+    </div>
+</div>
+
+<!-- ============ Dai tien do khu hoi (trang tim chuyen, chon cho, hanh khach) ============ -->
+<div th:fragment="banner(kind)" class="rt-banner mb-4" th:if="${roundTrip}"
+     th:with="isTrain=${kind == 'train'}">
+    <ol class="rt-steps" aria-label="Tiến độ đặt vé khứ hồi">
+        <li th:classappend="${returnStage} ? 'done' : 'current'">
+            <span class="n"><i class="bi bi-check-lg" th:if="${returnStage}"></i><th:block th:unless="${returnStage}">1</th:block></span>
+            <span>Chiều đi</span>
+        </li>
+        <li class="rt-line" aria-hidden="true"><span class="rt-mover"><i class="bi" th:classappend="${isTrain} ? 'bi-train-front-fill' : 'bi-bus-front-fill'"></i></span></li>
+        <li th:classappend="${returnStage} ? 'current' : ''">
+            <span class="n">2</span>
+            <span>Chiều về <small class="text-soft" th:if="${returnDate != null}" th:text="'· ' + ${@fmt.date(returnDate)}">· ngày</small></span>
+        </li>
+    </ol>
+    <div class="rt-info" th:if="${returnStage and outTrip != null}">
+        <div>
+            <div class="small text-soft">Chiều đi đã chọn</div>
+            <div class="fw-semibold">
+                <span th:text="${isTrain} ? ${outTrip.originStation} : ${outTrip.originCity}">A</span>
+                <i class="bi bi-arrow-right mx-1 text-soft"></i>
+                <span th:text="${isTrain} ? ${outTrip.destinationStation} : ${outTrip.destinationCity}">B</span>
+            </div>
+            <div class="small text-soft"
+                 th:text="(${isTrain} ? 'Tàu ' + ${outTrip.trainCode} : ${outTrip.operatorName}) + ' · ' + ${@fmt.time(outTrip.departureTime)} + ' ' + ${@fmt.date(outTrip.departureTime)} + ' · đến ' + ${@fmt.dateTime(outTrip.arrivalTime)}">chi tiết</div>
+        </div>
+        <div class="rt-info-side">
+            <span class="pill" th:classappend="${isTrain} ? 'pill-train' : 'pill-bus'"
+                  th:text="'Chọn đúng ' + ${requiredSeats} + (${isTrain} ? ' chỗ' : ' ghế')">N chỗ</span>
+            <form th:action="${isTrain} ? @{/tau-hoa/dat-ve/mot-chieu} : @{/xe-khach/dat-ve/mot-chieu}" method="post">
+                <button class="btn btn-ghost btn-sm" type="submit"><i class="bi bi-x-lg me-1"></i>Bỏ chiều về</button>
+            </form>
+        </div>
+    </div>
+    <div class="rt-info" th:unless="${returnStage}">
+        <div class="small">
+            <i class="bi bi-info-circle me-1"></i>Chọn chuyến đi trước. Sau bước khai báo hành khách, VietGo tự tìm chuyến về
+            <strong th:if="${returnDate != null}" th:text="'ngày ' + ${@fmt.date(returnDate)}">ngày</strong>
+            và giảm <strong th:text="${discountPercent} + '%'">5%</strong> giá vé chiều về.
+        </div>
+    </div>
+</div>
+
+<!-- ============ Trang xac nhan: bang gia chieu di ============ -->
+<div th:fragment="outboundPanel(kind)" class="panel mb-4 rt-leg-panel" th:with="isTrain=${kind == 'train'}">
+    <div class="panel-head">
+        <div>
+            <span class="rt-badge sm"><i class="bi bi-box-arrow-right"></i>Chiều đi</span>
+            <h2 class="h5 mt-2 mb-0">
+                <span th:text="${isTrain} ? ${outTrip.originStation} : ${outTrip.originCity}">A</span>
+                <i class="bi bi-arrow-right mx-1 text-soft"></i>
+                <span th:text="${isTrain} ? ${outTrip.destinationStation} : ${outTrip.destinationCity}">B</span>
+            </h2>
+            <div class="small text-soft"
+                 th:text="(${isTrain} ? 'Tàu ' + ${outTrip.trainCode} : ${outTrip.operatorName}) + ' · ' + ${@fmt.time(outTrip.departureTime)} + ', ' + ${@fmt.weekday(outTrip.departureTime)} + ' ' + ${@fmt.date(outTrip.departureTime)}">giờ</div>
+        </div>
+    </div>
+    <div class="p-2 p-md-3">
+        <div th:replace="~{fragments/quote :: paxTable(${outQuote})}"></div>
+        <div class="row g-3 px-2 pt-2 small" th:if="${!isTrain}">
+            <div class="col-md-6"><span class="text-soft">Điểm đón: </span><strong th:text="${outForm.doorPickup} ? 'Đón tận nơi: ' + ${outForm.pickupAddress} : ${outForm.pickupPoint}">đón</strong></div>
+            <div class="col-md-6"><span class="text-soft">Điểm trả: </span><strong th:text="${outForm.dropoffPoint}">trả</strong></div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ Trang xac nhan: cot tong tien ca hai chieu ============ -->
+<th:block th:fragment="side(kind)" th:with="isTrain=${kind == 'train'}">
+    <div class="summary-trip">
+        <span class="rt-badge"><i class="bi bi-arrow-repeat"></i>Vé khứ hồi</span>
+        <div class="od mt-2">
+            <span th:text="${isTrain} ? ${outTrip.originStation} : ${outTrip.originCity}">A</span>
+            <i class="bi bi-arrow-left-right text-soft"></i>
+            <span th:text="${isTrain} ? ${outTrip.destinationStation} : ${outTrip.destinationCity}">B</span>
+        </div>
+        <div class="small text-soft mt-1" th:text="'Đi ' + ${@fmt.date(outTrip.departureTime)} + ' · Về ' + ${@fmt.date(trip.departureTime)}">ngày</div>
+    </div>
+    <div class="panel-pad">
+        <div class="rt-side-leg">
+            <div class="rt-side-title"><i class="bi bi-box-arrow-right"></i>Chiều đi</div>
+            <div th:replace="~{fragments/quote :: feeTableLabeled(${outQuote.items}, ${outQuote.total}, 'Tạm tính chiều đi')}"></div>
+        </div>
+        <div class="rt-side-leg">
+            <div class="rt-side-title"><i class="bi bi-box-arrow-in-left"></i>Chiều về <span class="pill pill-train ms-1" th:text="'−' + ${discountPercent} + '%'">−5%</span></div>
+            <div th:replace="~{fragments/quote :: feeTableLabeled(${quote.items}, ${quote.total}, 'Tạm tính chiều về')}"></div>
+        </div>
+        <div class="total-row grand">
+            <span class="fw-bold">Tổng cả 2 chiều</span>
+            <span class="amount num" th:attr="data-count-to=${grandTotal}" th:text="${@fmt.money(grandTotal)}">0đ</span>
+        </div>
+    </div>
+</th:block>
+
+<!-- ============ Ghi chu khu hoi tren trang hanh khach ============ -->
+<th:block th:fragment="legNotice(kind)">
+    <div class="alert-x info mb-3 rt-notice" th:if="${roundTripOutbound}">
+        <i class="bi bi-arrow-left-right"></i>
+        <div><strong>Vé khứ hồi · Bước 1/2 (chiều đi).</strong> Sau khi điền xong, VietGo sẽ tìm chuyến về
+            <strong th:text="'ngày ' + ${@fmt.date(returnDate)}">ngày</strong> và điền sẵn thông tin hành khách cho chiều về.</div>
+    </div>
+    <div class="alert-x ok mb-3 rt-notice" th:if="${returnLeg}">
+        <i class="bi bi-magic"></i>
+        <div><strong>Vé khứ hồi · Bước 2/2 (chiều về).</strong> Thông tin hành khách đã được điền sẵn từ chiều đi
+            <th:block th:if="${outTrip != null}" th:text="'(' + (${kind == 'train'} ? 'Tàu ' + ${outTrip.trainCode} : ${outTrip.operatorName}) + ', ' + ${@fmt.date(outTrip.departureTime)} + ')'"></th:block>.
+            Kiểm tra lại<th:block th:if="${kind == 'bus'}">, chọn điểm đón / trả cho chiều về</th:block> rồi bấm tiếp tục.
+            Chiều về được giảm <strong th:text="${discountPercent} + '%'">5%</strong>.</div>
+    </div>
+</th:block>
+
+</body>
+</html>

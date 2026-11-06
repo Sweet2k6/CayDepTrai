@@ -66,6 +66,9 @@ public class BookingController {
         Booking b = bookingService.getForUser(code, u);
         model.addAttribute("b", b);
         model.addAttribute("methods", PaymentMethod.values());
+        List<Booking> group = bookingService.roundTripGroup(b);
+        model.addAttribute("group", group);
+        model.addAttribute("payTotal", b.isHeld() ? bookingService.groupHeldTotal(group) : b.getTotalAmount());
         RoutePlan plan = routePlanner.forBooking(b);
         if (plan != null) {
             model.addAttribute("plan", plan);
@@ -83,9 +86,11 @@ public class BookingController {
     public String pay(@PathVariable String code, @RequestParam(required = false) PaymentMethod method,
                       RedirectAttributes ra) {
         User u = currentUser.require();
-        bookingService.pay(code, u, method, LocalDateTime.now());
+        Booking b = bookingService.pay(code, u, method, LocalDateTime.now());
         ra.addFlashAttribute("paid", true);
-        ra.addFlashAttribute("success", "Thanh toán thành công! Vé điện tử đã được xuất.");
+        ra.addFlashAttribute("success", b.isRoundTrip()
+                ? "Thanh toán thành công cả 2 chiều! Vé điện tử của chiều đi và chiều về đã được xuất."
+                : "Thanh toán thành công! Vé điện tử đã được xuất.");
         return "redirect:/don-hang/" + code;
     }
 

@@ -23,6 +23,27 @@
             <p class="text-soft mt-2 mb-0" th:text="'Tạo lúc ' + ${@fmt.dateTime(b.createdAt)}">Tạo lúc</p>
         </div>
 
+        <!-- ============ VE KHU HOI: hai chieu ============ -->
+        <section class="rt-pair mt-3" th:if="${group.size() > 1}" aria-label="Vé khứ hồi">
+            <div class="rt-pair-head">
+                <span class="rt-badge"><i class="bi bi-arrow-repeat"></i>Vé khứ hồi</span>
+                <span class="small text-soft">Hai chiều được giữ chỗ và thanh toán cùng nhau · chiều về giảm 5%</span>
+            </div>
+            <div class="rt-legs">
+                <a class="rt-leg" th:each="g : ${group}" th:href="@{/don-hang/{c}(c=${g.code})}"
+                   th:classappend="${g.code == b.code} ? 'current' : ''" th:attr="aria-current=${g.code == b.code} ? 'page' : null">
+                    <span class="rt-leg-label"><i class="bi" th:classappend="${g.tripLeg.name() == 'OUTBOUND'} ? 'bi-box-arrow-right' : 'bi-box-arrow-in-left'"></i><th:block th:text="${g.tripLeg.label}">Chiều đi</th:block></span>
+                    <span class="rt-leg-od"><span th:text="${g.origin}">A</span><i class="bi bi-arrow-right"></i><span th:text="${g.destination}">B</span></span>
+                    <span class="rt-leg-meta" th:text="${g.vehicleName} + ' · ' + ${@fmt.time(g.departureTime)} + ', ' + ${@fmt.date(g.departureTime)}">info</span>
+                    <span class="rt-leg-foot">
+                        <span class="status" th:classappend="'status-' + ${g.status.css}" th:text="${g.status.label}">TT</span>
+                        <strong class="num" th:text="${@fmt.money(g.totalAmount)}">0đ</strong>
+                    </span>
+                    <span class="rt-leg-code num" th:text="${g.code}">CODE</span>
+                </a>
+            </div>
+        </section>
+
         <div class="row g-4 mt-1">
             <div class="col-lg-8">
 
@@ -52,10 +73,10 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                                 <div>
-                                    <div class="small text-soft">Số tiền thanh toán</div>
-                                    <div class="fs-3 fw-bold num" th:text="${@fmt.money(b.totalAmount)}">0đ</div>
+                                    <div class="small text-soft" th:text="${group.size() > 1} ? 'Số tiền thanh toán (cả 2 chiều)' : 'Số tiền thanh toán'">Số tiền thanh toán</div>
+                                    <div class="fs-3 fw-bold num" th:text="${@fmt.money(payTotal)}">0đ</div>
                                 </div>
-                                <button class="btn btn-accent btn-lg px-4" type="submit"><i class="bi bi-shield-lock me-2"></i>Thanh toán ngay</button>
+                                <button class="btn btn-accent btn-lg px-4" type="submit"><i class="bi bi-shield-lock me-2"></i><th:block th:text="${group.size() > 1} ? 'Thanh toán cả 2 chiều' : 'Thanh toán ngay'">Thanh toán ngay</th:block></button>
                             </div>
                         </form>
                     </div>
@@ -177,8 +198,8 @@
                             <div class="kv"><span>Email</span><strong class="text-break" th:text="${b.contactEmail}">email</strong></div>
                         </div>
                         <form th:if="${b.held}" th:action="@{/don-hang/{c}/huy(c=${b.code})}" method="post" class="mt-3"
-                              data-confirm="Hủy giữ chỗ? Các chỗ đã chọn sẽ được trả lại." data-loading>
-                            <button class="btn btn-ghost w-100" type="submit"><i class="bi bi-x-lg me-1"></i>Hủy giữ chỗ</button>
+                              th:attr="data-confirm=${group.size() > 1} ? 'Hủy giữ chỗ cả 2 chiều? Các chỗ đã chọn của chiều đi và chiều về sẽ được trả lại.' : 'Hủy giữ chỗ? Các chỗ đã chọn sẽ được trả lại.'" data-loading>
+                            <button class="btn btn-ghost w-100" type="submit"><i class="bi bi-x-lg me-1"></i><th:block th:text="${group.size() > 1} ? 'Hủy giữ chỗ cả 2 chiều' : 'Hủy giữ chỗ'">Hủy giữ chỗ</th:block></button>
                         </form>
                     </div>
                 </div>

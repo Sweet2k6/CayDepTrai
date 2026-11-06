@@ -96,6 +96,14 @@ public class Booking {
     @Column(length = 500)
     private String note;
 
+    // --- Ve khu hoi: hai don (chieu di + chieu ve) dung chung group_code ---
+    @Column(name = "group_code", length = 12)
+    private String groupCode;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trip_leg", length = 10)
+    private TripLeg tripLeg;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -395,5 +403,25 @@ public class Booking {
 
     public boolean isPaid() {
         return status == BookingStatus.PAID;
+    }
+
+    public String getGroupCode() {
+        return groupCode;
+    }
+
+    public void setGroupCode(String groupCode) {
+        this.groupCode = groupCode;
+    }
+
+    public TripLeg getTripLeg() {
+        return tripLeg;
+    }
+
+    public void setTripLeg(TripLeg tripLeg) {
+        this.tripLeg = tripLeg;
+    }
+
+    public boolean isRoundTrip() {
+        return groupCode != null;
     }
 }

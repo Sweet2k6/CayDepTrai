@@ -7,15 +7,13 @@
 
 <main data-kind="bus">
     <div class="container">
-        <div class="page-head">
-            <div class="crumbs"><a th:href="@{/}">Trang chủ</a> / Vé xe khách</div>
-            <h1>Tìm vé xe khách</h1>
-            <p class="text-soft mb-3">Xe giường nằm, ghế ngồi và Limousine của các nhà xe uy tín.</p>
-        </div>
+        <div th:replace="~{fragments/scene :: head('bus', 'Vé xe khách', ${returnStage} ? 'Chọn chuyến xe về' : 'Tìm vé xe khách', 'Xe giường nằm, ghế ngồi và Limousine của các nhà xe uy tín.')}"></div>
 
-        <form class="panel search-bar mb-4" th:action="@{/xe-khach}" method="get" data-od="sFrom,sTo">
+        <form class="panel search-bar mb-4" th:action="@{/xe-khach}" method="get" data-od="sFrom,sTo" data-search-form>
+            <input type="hidden" name="chieu" value="ve" th:if="${returnStage}">
+            <th:block th:unless="${returnStage}"><div th:replace="~{fragments/roundtrip :: modeToggle('s', ${roundTrip})}"></div></th:block>
             <div class="row align-items-end">
-                <div class="col-md-6 col-lg-3">
+                <div class="col-md-6 col-lg">
                     <label class="form-label" for="sFrom">Nơi đi</label>
                     <div class="input-icon"><i class="bi bi-geo-alt"></i>
                         <select class="form-select" id="sFrom" name="from" required>
@@ -27,7 +25,7 @@
                 <div class="col-auto d-none d-lg-block">
                     <button type="button" class="swap-btn" data-swap="sFrom,sTo" aria-label="Đổi chiều"><i class="bi bi-arrow-left-right"></i></button>
                 </div>
-                <div class="col-md-6 col-lg-3">
+                <div class="col-md-6 col-lg">
                     <label class="form-label" for="sTo">Nơi đến</label>
                     <div class="input-icon"><i class="bi bi-geo-alt-fill"></i>
                         <select class="form-select" id="sTo" name="to" required>
@@ -37,9 +35,12 @@
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-2">
-                    <label class="form-label" for="sDate">Ngày đi</label>
-                    <input class="form-control" type="date" id="sDate" name="date" required
+                    <label class="form-label" for="sDate" th:text="${returnStage} ? 'Ngày về' : 'Ngày đi'">Ngày đi</label>
+                    <input class="form-control" type="date" id="sDate" name="date" required data-depart-date
                            th:value="${date}" th:min="${today}" th:max="${maxDate}">
+                </div>
+                <div class="col-md-6 col-lg-2" th:unless="${returnStage}">
+                    <div th:replace="~{fragments/roundtrip :: returnField('sReturn', ${returnDate}, ${date}, ${maxDate})}"></div>
                 </div>
                 <div class="col-md-6 col-lg-2">
                     <label class="form-label" for="sType">Loại xe</label>
@@ -58,10 +59,12 @@
             <i class="bi bi-exclamation-circle"></i><div th:text="${searchError}">Lỗi</div>
         </div>
 
+        <div th:replace="~{fragments/roundtrip :: banner('bus')}"></div>
+
         <th:block th:if="${searched and searchError == null}">
             <div class="date-strip mb-3" th:if="${days != null}">
                 <a class="date-chip" th:each="d : ${days}" th:classappend="${d == date} ? 'active' : ''"
-                   th:href="@{/xe-khach(from=${from},to=${to},date=${d},busType=${busType})}">
+                   th:href="@{/xe-khach(from=${from},to=${to},date=${d},busType=${busType})} + ${legParams}">
                     <small th:text="${@fmt.weekday(d)}">Thứ Hai</small>
                     <strong th:text="${#temporals.format(d, 'dd/MM')}">01/01</strong>
                 </a>
@@ -92,6 +95,7 @@
 
             <div id="trip-list">
             <div th:each="t, st : ${trips}" class="trip-ticket" th:style="'animation-delay:' + ${st.index * 0.06} + 's'"
+                 th:classappend="${tooEarly[t.id]} ? 'is-dim' : ''"
                  th:attr="data-dep=${t.departureMinuteOfDay},data-dur=${t.durationMinutes},data-price=${minPrice[t.id]},data-classes=${t.busType.name() + ':' + minPrice[t.id] + ':' + available[t.id]}">
                 <div class="main">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -130,9 +134,13 @@
                         <span class="seat-meter"><span th:style="'width:' + ${available[t.id] * 100 / t.capacity} + '%'"></span></span>
                         <th:block th:text="'Còn ' + ${available[t.id]} + '/' + ${t.capacity}">còn</th:block>
                     </span>
-                    <a th:if="${!closed[t.id] and available[t.id] > 0}" class="btn btn-coach" th:href="@{/xe-khach/chuyen/{id}(id=${t.id})}">Chọn chỗ</a>
+                    <a th:if="${!closed[t.id] and !tooEarly[t.id] and available[t.id] >= (returnStage ? requiredSeats : 1)}" class="btn btn-coach"
+                       th:href="@{/xe-khach/chuyen/{id}(id=${t.id})} + ${legQuery}"
+                       th:text="${returnStage} ? 'Chọn chuyến về' : 'Chọn chỗ'">Chọn chỗ</a>
                     <span th:if="${closed[t.id]}" class="pill">Đã đóng bán</span>
-                    <span th:if="${!closed[t.id] and available[t.id] == 0}" class="pill">Hết chỗ</span>
+                    <span th:if="${!closed[t.id] and tooEarly[t.id]}" class="pill" title="Chuyến này chạy trước khi chuyến đi của bạn đến nơi">Trước giờ bạn đến</span>
+                    <span th:if="${!closed[t.id] and !tooEarly[t.id] and available[t.id] == 0}" class="pill">Hết chỗ</span>
+                    <span th:if="${returnStage and !closed[t.id] and !tooEarly[t.id] and available[t.id] > 0 and available[t.id] < requiredSeats}" class="pill">Không đủ chỗ</span>
                 </div>
             </div>
             </div>
@@ -150,7 +158,7 @@
                 <p class="text-soft">Thử đổi ngày, bỏ lọc loại xe, hoặc chọn một tuyến đang khai thác:</p>
                 <div class="d-flex flex-wrap gap-2 justify-content-center" th:if="${routes != null}">
                     <a class="pill pill-bus" th:each="r : ${routes}"
-                       th:href="@{/xe-khach(from=${r[0]},to=${r[1]},date=${date})}"
+                       th:href="@{/xe-khach(from=${r[0]},to=${r[1]},date=${date})} + ${legParams}"
                        th:text="${r[0]} + ' → ' + ${r[1]}">A → B</a>
                 </div>
             </div>
