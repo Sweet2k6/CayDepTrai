@@ -10,16 +10,43 @@
     <main class="admin-main">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
             <div>
-                <h1 class="h3 mb-1">Bảng điều khiển</h1>
-                <div class="text-soft">Doanh thu ròng = đã thanh toán − đã hoàn.</div>
+                <h1 class="h3 mb-1" th:text="${currentUser.admin} ? 'Bảng điều khiển' : 'Trang nhân viên'">Bảng điều khiển</h1>
+                <div class="text-soft" th:if="${currentUser.admin}">Doanh thu ròng = đã thanh toán − đã hoàn.</div>
+                <div class="text-soft" th:unless="${currentUser.admin}">Xin chào <strong th:text="${currentUser.fullName}">NV</strong>.
+                    Nhân viên được soát vé, xử lý đơn và lịch tư vấn; thêm/sửa chuyến và doanh thu do quản trị viên phụ trách.</div>
             </div>
             <div class="d-flex gap-2">
-                <a class="btn btn-rail btn-sm" th:href="@{/admin/tau-hoa/moi}"><i class="bi bi-plus-lg me-1"></i>Chuyến tàu</a>
-                <a class="btn btn-coach btn-sm" th:href="@{/admin/xe-khach/moi}"><i class="bi bi-plus-lg me-1"></i>Chuyến xe</a>
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/soat-ve}"><i class="bi bi-qr-code-scan me-1"></i>Soát vé</a>
+                <a class="btn btn-rail btn-sm" th:if="${currentUser.admin}" th:href="@{/admin/tau-hoa/moi}"><i class="bi bi-plus-lg me-1"></i>Chuyến tàu</a>
+                <a class="btn btn-coach btn-sm" th:if="${currentUser.admin}" th:href="@{/admin/xe-khach/moi}"><i class="bi bi-plus-lg me-1"></i>Chuyến xe</a>
             </div>
         </div>
 
-        <div class="row g-3 mb-4">
+        <!-- Nhan vien: chi so van hanh trong ca, khong xem doanh thu -->
+        <div class="row g-3 mb-4" th:unless="${currentUser.admin}">
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat rail"><div class="lbl"><span class="ic"><i class="bi bi-qr-code-scan"></i></span>Đã soát vé hôm nay</div>
+                    <div class="val" th:attr="data-count=${checkedInToday}" th:text="${checkedInToday}">0</div>
+                    <a class="sub fw-semibold" th:href="@{/admin/soat-ve}">Mở màn hình soát vé</a></div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat"><div class="lbl"><span class="ic"><i class="bi bi-hourglass-split"></i></span>Đơn đang giữ chỗ</div>
+                    <div class="val" th:attr="data-count=${heldCount}" th:text="${heldCount}">0</div>
+                    <div class="sub" th:text="${paidCount} + ' đơn đã thanh toán'">sub</div></div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat coach"><div class="lbl"><span class="ic"><i class="bi bi-headset"></i></span>Tư vấn chờ xác nhận</div>
+                    <div class="val" th:attr="data-count=${pendingConsult}" th:text="${pendingConsult}">0</div>
+                    <a class="sub fw-semibold" th:href="@{/admin/tu-van}">Xử lý lịch hẹn</a></div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat"><div class="lbl"><span class="ic"><i class="bi bi-chat-dots"></i></span>Câu hỏi bot chưa hiểu</div>
+                    <div class="val" th:attr="data-count=${unansweredChat}" th:text="${unansweredChat}">0</div>
+                    <a class="sub fw-semibold" th:href="@{/admin/hoi-dap(unanswered=true)}">Xem để bổ sung</a></div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4" th:if="${currentUser.admin}">
             <div class="col-sm-6 col-xl-3">
                 <div class="stat"><div class="lbl"><span class="ic"><i class="bi bi-cash-stack"></i></span>Doanh thu ròng</div>
                     <div class="val" th:text="${@fmt.money(totalRevenue)}">0đ</div>
@@ -44,7 +71,7 @@
 
         <div class="row g-4">
             <div class="col-xl-8">
-                <div class="panel mb-4">
+                <div class="panel mb-4" th:if="${currentUser.admin}">
                     <div class="panel-head">
                         <h2 class="h6">Doanh thu 7 ngày gần nhất</h2>
                         <div class="legend"><span><i class="sw" style="background:var(--rail);border-color:var(--rail)"></i>Tàu hỏa</span><span><i class="sw" style="background:var(--coach-2);border-color:var(--coach-2)"></i>Xe khách</span></div>
@@ -104,10 +131,15 @@
                         <p class="text-soft small py-3 mb-0" th:if="${#lists.isEmpty(upcomingConsult)}">Không có lịch hẹn sắp tới.</p>
                     </div>
                 </div>
-                <div class="stat">
+                <div class="stat mb-4" th:if="${currentUser.admin}">
                     <div class="lbl"><span class="ic"><i class="bi bi-people"></i></span>Khách hàng đã đăng ký</div>
                     <div class="val" th:attr="data-count=${userCount}" th:text="${userCount}">0</div>
                     <a class="small fw-semibold" th:href="@{/admin/nguoi-dung}">Quản lý người dùng</a>
+                </div>
+                <div class="stat" th:if="${currentUser.admin}">
+                    <div class="lbl"><span class="ic"><i class="bi bi-chat-dots"></i></span>Chatbot: câu chưa hiểu</div>
+                    <div class="val" th:attr="data-count=${unansweredChat}" th:text="${unansweredChat}">0</div>
+                    <a class="small fw-semibold" th:href="@{/admin/hoi-dap(unanswered=true)}">Xem nhật ký hỏi đáp</a>
                 </div>
             </div>
         </div>

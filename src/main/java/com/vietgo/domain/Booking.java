@@ -104,6 +104,13 @@ public class Booking {
     @Column(name = "trip_leg", length = 10)
     private TripLeg tripLeg;
 
+    // --- Soat ve (nhan vien xac nhan khach len tau / xe) ---
+    @Column(name = "checked_in_at")
+    private LocalDateTime checkedInAt;
+
+    @Column(name = "checked_in_by", length = 100)
+    private String checkedInBy;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -151,8 +158,43 @@ public class Booking {
         return status;
     }
 
+    /** Chi dung cho JPA / du lieu mau. Nghiep vu phai goi transitionTo(). */
     public void setStatus(BookingStatus status) {
         this.status = status;
+    }
+
+    /**
+     * Chuyen trang thai theo may trang thai. Chuyen trai quy tac (vd PAID -> HELD,
+     * EXPIRED -> PAID) se bi chan bang BusinessException; GlobalControllerAdvice dua nguoi dung
+     * ve trang truoc kem thong bao, giao dich @Transactional bi rollback.
+     */
+    public void transitionTo(BookingStatus next) {
+        if (status == next) return;
+        if (!status.canTransitionTo(next)) {
+            throw new com.vietgo.common.BusinessException("Không thể chuyển đơn " + code + " từ trạng thái \""
+                    + status.getLabel() + "\" sang \"" + next.getLabel() + "\".");
+        }
+        this.status = next;
+    }
+
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public void setCheckedInAt(LocalDateTime checkedInAt) {
+        this.checkedInAt = checkedInAt;
+    }
+
+    public String getCheckedInBy() {
+        return checkedInBy;
+    }
+
+    public void setCheckedInBy(String checkedInBy) {
+        this.checkedInBy = checkedInBy;
+    }
+
+    public boolean isCheckedIn() {
+        return checkedInAt != null;
     }
 
     public TrainTrip getTrainTrip() {

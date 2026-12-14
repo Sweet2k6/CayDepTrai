@@ -31,6 +31,12 @@ public final class Patterns {
         return p;
     }
 
+    /** Che bot so giay to khi hien thi / ghi log: 079203001234 -> 0792****1234. */
+    public static String maskId(String id) {
+        if (id == null || id.length() < 8) return id;
+        return id.substring(0, 4) + "*".repeat(id.length() - 8) + id.substring(id.length() - 4);
+    }
+
     public static String normalizeName(String name) {
         if (name == null) return null;
         return name.trim().replaceAll("\\s+", " ");

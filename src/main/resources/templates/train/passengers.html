@@ -33,17 +33,17 @@
                             <div class="col-md-4">
                                 <label class="form-label" for="contactName">Họ tên</label>
                                 <input class="form-control" type="text" th:field="*{contactName}" maxlength="100" th:errorclass="is-invalid">
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('contactName')}" th:text="${@fmt.firstError(#fields.errors('contactName'))}"></div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="contactPhone">Số điện thoại</label>
                                 <input class="form-control" type="tel" th:field="*{contactPhone}" maxlength="12" th:errorclass="is-invalid">
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('contactPhone')}" th:text="${@fmt.firstError(#fields.errors('contactPhone'))}"></div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="contactEmail">Email</label>
                                 <input class="form-control" type="email" th:field="*{contactEmail}" maxlength="120" th:errorclass="is-invalid">
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('contactEmail')}" th:text="${@fmt.firstError(#fields.errors('contactEmail'))}"></div>
                             </div>
                         </div>
                     </div>
@@ -73,7 +73,7 @@
                                     </th:block>
                                 </div>
                                 <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('passengers[__${st.index}__].type')}"
-                                     th:errors="*{passengers[__${st.index}__].type}"></div>
+                                     th:text="${@fmt.firstError(#fields.errors('passengers[__${st.index}__].type'))}"></div>
                             </div>
                             <div class="row g-3">
                                 <div class="col-md-6">
@@ -81,14 +81,14 @@
                                     <input class="form-control" type="text" th:field="*{passengers[__${st.index}__].fullName}"
                                            maxlength="60" placeholder="Như trên giấy tờ" th:errorclass="is-invalid">
                                     <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('passengers[__${st.index}__].fullName')}"
-                                         th:errors="*{passengers[__${st.index}__].fullName}"></div>
+                                         th:text="${@fmt.firstError(#fields.errors('passengers[__${st.index}__].fullName'))}"></div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" th:for="|passengers${st.index}.birthDate|">Ngày sinh</label>
                                     <input class="form-control" type="date" th:field="*{passengers[__${st.index}__].birthDate}"
                                            th:max="${today}" th:errorclass="is-invalid">
                                     <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('passengers[__${st.index}__].birthDate')}"
-                                         th:errors="*{passengers[__${st.index}__].birthDate}"></div>
+                                         th:text="${@fmt.firstError(#fields.errors('passengers[__${st.index}__].birthDate'))}"></div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" th:for="|passengers${st.index}.idNumber|">CCCD / Hộ chiếu</label>
@@ -96,7 +96,7 @@
                                            maxlength="12" placeholder="12 số CCCD" th:errorclass="is-invalid" autocomplete="off">
                                     <div class="form-text">Bắt buộc với hành khách từ 14 tuổi.</div>
                                     <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('passengers[__${st.index}__].idNumber')}"
-                                         th:errors="*{passengers[__${st.index}__].idNumber}"></div>
+                                         th:text="${@fmt.firstError(#fields.errors('passengers[__${st.index}__].idNumber'))}"></div>
                                 </div>
                                 <div class="col-md-6 cond-field" data-for="STUDENT"
                                      th:classappend="${p.type != null and p.type.name() == 'STUDENT'} ? 'show' : ''">
@@ -104,7 +104,7 @@
                                     <input class="form-control" type="text" th:field="*{passengers[__${st.index}__].studentCardNo}"
                                            maxlength="15" placeholder="VD: SV2024123" th:errorclass="is-invalid">
                                     <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('passengers[__${st.index}__].studentCardNo')}"
-                                         th:errors="*{passengers[__${st.index}__].studentCardNo}"></div>
+                                         th:text="${@fmt.firstError(#fields.errors('passengers[__${st.index}__].studentCardNo'))}"></div>
                                 </div>
                             </div>
                         </div>

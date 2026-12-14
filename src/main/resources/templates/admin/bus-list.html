@@ -10,7 +10,7 @@
     <main class="admin-main" data-kind="bus">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
             <h1 class="h3 mb-0">Chuyến xe khách</h1>
-            <a class="btn btn-coach" th:href="@{/admin/xe-khach/moi}"><i class="bi bi-plus-lg me-1"></i>Thêm chuyến xe</a>
+            <a class="btn btn-coach" th:if="${currentUser.admin}" th:href="@{/admin/xe-khach/moi}"><i class="bi bi-plus-lg me-1"></i>Thêm chuyến xe</a>
         </div>
         <form class="d-flex align-items-center gap-2 flex-wrap mb-3" th:action="@{/admin/xe-khach}" method="get">
             <a class="btn btn-ghost btn-sm" th:href="@{/admin/xe-khach(date=${day.minusDays(1)})}" aria-label="Ngày trước"><i class="bi bi-chevron-left"></i></a>
@@ -36,11 +36,16 @@
                         <td><span class="status" th:classappend="${t.active} ? 'status-paid' : 'status-expired'" th:text="${t.active} ? 'Mở bán' : 'Tạm dừng'">tt</span></td>
                         <td class="r text-nowrap">
                             <a class="btn btn-ghost btn-sm" th:href="@{/xe-khach/chuyen/{id}(id=${t.id})}" title="Xem sơ đồ"><i class="bi bi-grid-3x3-gap"></i></a>
-                            <a class="btn btn-ghost btn-sm" th:href="@{/admin/xe-khach/{id}/sua(id=${t.id})}" title="Sửa"><i class="bi bi-pencil"></i></a>
-                            <form class="d-inline" th:action="@{/admin/xe-khach/{id}/trang-thai(id=${t.id})}" method="post"
+                            <a class="btn btn-ghost btn-sm" th:if="${currentUser.admin}" th:href="@{/admin/xe-khach/{id}/sua(id=${t.id})}" title="Sửa"><i class="bi bi-pencil"></i></a>
+                            <form class="d-inline" th:if="${currentUser.admin}" th:action="@{/admin/xe-khach/{id}/trang-thai(id=${t.id})}" method="post"
                                   th:attr="data-confirm=${t.active} ? 'Tạm dừng bán chuyến xe này?' : 'Mở bán lại chuyến xe này?'">
                                 <button class="btn btn-sm" th:classappend="${t.active} ? 'btn-danger-soft' : 'btn-ghost'" type="submit"
                                         th:title="${t.active} ? 'Tạm dừng bán' : 'Mở bán'"><i class="bi" th:classappend="${t.active} ? 'bi-pause-fill' : 'bi-play-fill'"></i></button>
+                            </form>
+                            <form class="d-inline" th:if="${currentUser.admin and t.departureTime.isAfter(#temporals.createNow())}" th:action="@{/admin/xe-khach/{id}/huy-chuyen(id=${t.id})}" method="post"
+                                  th:attr="data-confirm='HỦY CHUYẾN ' + '#' + ${t.id} + '? Toàn bộ đơn đã thanh toán của chuyến sẽ được hoàn 100% và chuyến ngừng bán.'" data-loading>
+                                <input type="hidden" name="reason" value="Nhà vận hành hủy chuyến (thời tiết / sự cố kỹ thuật) – hoàn 100%">
+                                <button class="btn btn-sm btn-danger-soft" type="submit" title="Hủy chuyến và hoàn tiền"><i class="bi bi-x-octagon"></i></button>
                             </form>
                         </td>
                     </tr>

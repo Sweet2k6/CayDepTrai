@@ -9,8 +9,8 @@
     <div class="container">
         <div class="page-head">
             <div class="crumbs">
-                <a th:href="@{/don-hang}" th:unless="${currentUser.admin and b.user.id != currentUser.id}">Vé của tôi</a>
-                <a th:href="@{/admin/don-hang}" th:if="${currentUser.admin and b.user.id != currentUser.id}">Quản trị · Đơn đặt vé</a>
+                <a th:href="@{/don-hang}" th:unless="${currentUser.internal and b.user.id != currentUser.id}">Vé của tôi</a>
+                <a th:href="@{/admin/don-hang}" th:if="${currentUser.internal and b.user.id != currentUser.id}">Quản trị · Đơn đặt vé</a>
                 / Đơn <th:block th:text="${b.code}">code</th:block>
             </div>
             <div class="d-flex align-items-center gap-3 flex-wrap">
@@ -103,6 +103,7 @@
                                 <div class="kv"><span>Chỗ</span><strong th:text="${#strings.listJoin(b.tickets.![seatKey], ', ')}">chỗ</strong></div>
                                 <div class="kv" th:if="${b.bus}"><span>Điểm đón</span><strong th:text="${b.pickupAddress != null} ? ${b.pickupPoint + ': ' + b.pickupAddress} : ${b.pickupPoint}">đón</strong></div>
                                 <div class="kv"><span>Phương thức</span><strong th:text="${b.paymentMethod.label}">PT</strong></div>
+                                <div class="kv" th:if="${b.checkedIn}"><span>Soát vé</span><strong th:text="'Đã lên ' + (${b.train} ? 'tàu' : 'xe') + ' lúc ' + ${@fmt.dateTime(b.checkedInAt)}">đã soát</strong></div>
                             </div>
                             <div class="qr">
                                 <img th:src="${qr}" alt="Mã QR của vé" width="170" height="170">
@@ -196,6 +197,14 @@
                             <div class="kv"><span>Người liên hệ</span><strong th:text="${b.contactName}">Tên</strong></div>
                             <div class="kv"><span>Điện thoại</span><strong th:text="${b.contactPhone}">SĐT</strong></div>
                             <div class="kv"><span>Email</span><strong class="text-break" th:text="${b.contactEmail}">email</strong></div>
+                        </div>
+                        <div class="txn-list mt-3" th:if="${txns != null and !#lists.isEmpty(txns)}">
+                            <div class="fw-semibold small mb-1">Lịch sử giao dịch</div>
+                            <div class="kv small" th:each="t : ${txns}">
+                                <span><span class="num" th:text="${t.txnCode}">GD</span> · <th:block th:text="${t.type.label}">TT</th:block><br>
+                                    <span class="text-soft" th:text="${@fmt.dateTime(t.createdAt)}">time</span></span>
+                                <strong th:classappend="${t.refund} ? 'neg' : ''" th:text="(${t.refund} ? '−' : '+') + ${@fmt.money(t.amount)}">0đ</strong>
+                            </div>
                         </div>
                         <form th:if="${b.held}" th:action="@{/don-hang/{c}/huy(c=${b.code})}" method="post" class="mt-3"
                               th:attr="data-confirm=${group.size() > 1} ? 'Hủy giữ chỗ cả 2 chiều? Các chỗ đã chọn của chiều đi và chiều về sẽ được trả lại.' : 'Hủy giữ chỗ? Các chỗ đã chọn sẽ được trả lại.'" data-loading>

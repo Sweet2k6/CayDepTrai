@@ -44,12 +44,12 @@
                             <div class="mb-3">
                                 <label class="form-label" for="fullName">Họ và tên</label>
                                 <input class="form-control" type="text" th:field="*{fullName}" maxlength="100" th:errorclass="is-invalid">
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:text="${@fmt.firstError(#fields.errors('fullName'))}"></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="phone">Số điện thoại</label>
                                 <input class="form-control" type="tel" th:field="*{phone}" maxlength="12" th:errorclass="is-invalid">
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:text="${@fmt.firstError(#fields.errors('phone'))}"></div>
                             </div>
                             <div class="mb-4">
                                 <label class="form-label" for="emailRO">Email đăng nhập</label>
@@ -67,7 +67,7 @@
                                     <input class="form-control" type="password" th:field="*{currentPassword}" autocomplete="current-password" th:errorclass="is-invalid">
                                     <button type="button" class="toggle-pass" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
                                 </div>
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('currentPassword')}" th:text="${@fmt.firstError(#fields.errors('currentPassword'))}"></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="newPassword">Mật khẩu mới</label>
@@ -81,14 +81,14 @@
                                     <li data-rule="len">8 ký tự trở lên</li><li data-rule="upper">Chữ hoa</li>
                                     <li data-rule="lower">Chữ thường</li><li data-rule="digit">Chữ số</li>
                                 </ul>
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('newPassword')}" th:text="${@fmt.firstError(#fields.errors('newPassword'))}"></div>
                             </div>
                             <div class="mb-4">
                                 <label class="form-label" for="confirmPassword">Nhập lại mật khẩu mới</label>
                                 <div class="input-icon"><i class="bi bi-key-fill"></i>
                                     <input class="form-control" type="password" th:field="*{confirmPassword}" autocomplete="new-password" th:errorclass="is-invalid">
                                 </div>
-                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('confirmPassword')}" th:text="${@fmt.firstError(#fields.errors('confirmPassword'))}"></div>
                             </div>
                             <button class="btn btn-ink" type="submit">Đổi mật khẩu</button>
                         </form>

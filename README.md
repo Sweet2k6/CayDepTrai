@@ -25,12 +25,15 @@ Lần chạy đầu, Hibernate tự tạo bảng và `DataSeeder` sinh dữ li�
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Quản trị | `admin@vietgo.vn` | `Admin@123` |
+| Nhân viên | `nhanvien@vietgo.vn` | `NhanVien@123` |
 | Khách hàng | `khachhang@vietgo.vn` | `Khach@123` |
 | Khách hàng | `thuha@vietgo.vn` | `Khach@123` |
 
 > Chạy thử nhanh không cần SQL Server: `mvn spring-boot:run -Dspring-boot.run.profiles=h2` (dữ liệu trong RAM, mất khi tắt). Bản nộp dùng cấu hình mặc định SQL Server.
 
-Chạy kiểm thử đơn vị (thuật toán giá, validation, hoàn hủy): `mvn test`.
+Chạy kiểm thử (`mvn test`, 102 ca): 90 ca kiểm thử đơn vị (thuật toán giá, validation, hoàn hủy, máy trạng thái đơn, chữ ký QR, bộ hiểu câu của chatbot) và 12 ca kiểm thử tích hợp chạy toàn bộ ứng dụng trên H2 (phân quyền 3 vai trò, CSRF, PRG 303, đặt vé – thanh toán – hủy, chống trùng chỗ, cấp mật khẩu tạm).
+
+> Database SQL Server từ phiên bản trước vẫn dùng được: khi khởi động, ứng dụng tự xóa ràng buộc CHECK cũ của cột `app_users.role` (để thêm vai trò Nhân viên), tự thêm cột/bảng mới (`checked_in_at`, `payment_transactions`, `chat_logs`) và tạo tài khoản nhân viên mẫu nếu chưa có.
 
 Muốn sinh lại dữ liệu mẫu: chạy `database/02_reset_data.sql` rồi khởi động lại ứng dụng.
 
@@ -50,10 +53,20 @@ Muốn sinh lại dữ liệu mẫu: chạy `database/02_reset_data.sql` rồi k
 - **Vé khứ hồi** (tàu và xe): gạt *Khứ hồi* và chọn ngày về → chọn chiều đi → hệ thống tự tìm chiều về (đảo ga, đúng ngày về, điền sẵn hành khách) → một trang xác nhận cho cả hai chiều → giữ chỗ và thanh toán **một lần**. Chiều về giảm 5% giá vé; chuyến về phải chạy sau giờ đến của chuyến đi và có đúng số chỗ như chiều đi. Hai đơn liên kết bằng `group_code` / `trip_leg`.
 - **Hiệu ứng động**: phong cảnh đêm nhiều lớp (parallax) ở trang chủ, dải phong cảnh có tàu / xe chạy ở trang tìm chuyến, màn hình chờ khi tìm chuyến, thẻ nghiêng theo chuột, nút có vệt sáng, chuyển trang mượt. Tất cả tự tắt khi máy bật chế độ giảm chuyển động.
 
+- **Trợ lý tự động (chatbot)**: nút *Hỏi trợ lý* ở góc mọi trang và trang **Trợ giúp** (`/tro-giup`). Hiểu tiếng Việt có dấu hoặc không dấu, gõ sai nhẹ (vd "da nag"), viết tắt (HN, SG, BMT). Tìm chuyến thật trong CSDL theo hội thoại nhiều lượt (hỏi lần lượt nơi đi – nơi đến – ngày, nhớ ngữ cảnh: "rẻ nhất", "xe khách thì sao?", "ngày hôm sau"), tra cứu đơn theo mã (chỉ chủ đơn), tính thử tiền hoàn nếu hủy, xem khung giờ tư vấn còn trống, trả lời hơn 50 chủ đề (giá, ưu đãi, hành lý, giấy tờ, hoàn hủy...). Mọi con số trong câu trả lời lấy từ hằng số của tầng nghiệp vụ nên luôn khớp với lúc đặt vé.
+
+**Nhân viên** (`/admin`, vai trò `STAFF`)
+- Trang nhân viên: số vé đã soát trong ngày, đơn đang giữ chỗ, lịch tư vấn chờ xác nhận, câu hỏi chatbot chưa hiểu.
+- **Soát vé** (`/admin/soat-ve`): quét mã QR trên vé điện tử (mã có chữ ký HMAC-SHA256, sửa mã đơn sẽ bị phát hiện) hoặc nhập mã đơn; kiểm tra trạng thái đã thanh toán, khung giờ soát vé (mở trước giờ chạy 6 giờ), mỗi vé soát một lần; vé đã soát không hủy được.
+- Xem chuyến, đơn đặt vé, xử lý lịch tư vấn, xem nhật ký hỏi đáp chatbot. Không được thêm/sửa chuyến, hủy đơn, xem doanh thu, quản lý tài khoản (Spring Security chặn theo URL, trả về 403).
+
 **Quản trị** (`/admin`)
 - Bảng điều khiển: doanh thu ròng theo loại vé, biểu đồ 7 ngày, đơn mới, lịch tư vấn sắp tới.
 - Thêm / sửa / tạm dừng bán chuyến tàu (cơ cấu toa) và chuyến xe (loại xe, giá, điểm đón trả).
 - Quản lý đơn (lọc, tìm, hủy và hoàn 100%), xử lý lịch tư vấn, khóa / mở khóa tài khoản.
+- **Hủy chuyến** (thời tiết, sự cố): tạm dừng bán, hủy toàn bộ đơn của chuyến, hoàn 100% đơn đã thanh toán.
+- Tạo tài khoản nhân viên, đổi vai trò Khách hàng ↔ Nhân viên.
+- Mỗi lần thanh toán / hoàn tiền ghi một dòng vào bảng `payment_transactions` (mã GD…, loại, số tiền, người thực hiện) để đối soát.
 
 ---
 
@@ -81,19 +94,21 @@ src/main/java/com/vietgo
 ├── repository/    Spring Data JPA repositories
 ├── train/         Vé tàu: Controller, Service, FareCalculator, BookingValidator, RefundPolicy, SeatLayout
 ├── bus/           Vé xe:  Controller, Service, FareCalculator, BookingValidator, RefundPolicy, SeatLayout
-├── booking/       Nghiệp vụ chung của đơn: giữ chỗ, thanh toán, hủy, hết hạn, mã QR
+├── booking/       Nghiệp vụ chung của đơn: giữ chỗ, thanh toán, hủy, hết hạn, soát vé, mã QR có chữ ký
+├── strategy/      Strategy Pattern: TicketStrategy (TrainTicketStrategy, BusTicketStrategy) + registry
+├── chatbot/       Trợ lý tự động: chuẩn hóa câu, trích xuất địa danh/ngày/mã đơn, kho tri thức, hội thoại nhiều lượt
 ├── route/         Lộ trình: tuyến đường sắt, mạng đường bộ, lập lịch ga dừng / trạm nghỉ, dữ liệu bản đồ
 ├── consultation/  Lịch hẹn tư vấn (khung giờ, sức chứa 3 khách/khung)
 ├── auth/          Đăng ký, đăng nhập, tài khoản
 ├── admin/         Trang quản trị
-├── config/        Spring Security, dữ liệu mẫu
+├── config/        Spring Security (RBAC 3 vai trò), PRG 303, dữ liệu mẫu, vá ràng buộc CHECK cũ trên SQL Server
 ├── common/        Tiện ích: định dạng tiền/ngày, lịch Lễ Tết, kết quả tính giá
 └── web/           Trang chủ, chính sách, xử lý lỗi chung
 src/main/resources
 ├── templates/     Giao diện Thymeleaf
 ├── static/        CSS, JS (hiệu ứng, sơ đồ chọn chỗ, bản đồ hành trình journey.js), favicon
 └── application.properties
-src/test/java      Kiểm thử đơn vị JUnit 5
+src/test/java      Kiểm thử đơn vị và kiểm thử tích hợp (JUnit 5, MockMvc)
 database/          Script SQL Server
 Dockerfile         Bản demo online trên Render (gói miễn phí 512MB, dùng H2)
 docker/            Bản online kèm SQL Server 2022 Express trong cùng container (cần ≥ 2GB RAM)

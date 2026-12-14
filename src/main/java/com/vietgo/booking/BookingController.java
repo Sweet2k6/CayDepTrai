@@ -31,13 +31,15 @@ public class BookingController {
     private final CurrentUser currentUser;
     private final QrCodeService qr;
     private final RoutePlanner routePlanner;
+    private final TicketSigner signer;
 
     public BookingController(BookingService bookingService, CurrentUser currentUser, QrCodeService qr,
-                             RoutePlanner routePlanner) {
+                             RoutePlanner routePlanner, TicketSigner signer) {
         this.bookingService = bookingService;
         this.currentUser = currentUser;
         this.qr = qr;
         this.routePlanner = routePlanner;
+        this.signer = signer;
     }
 
     @GetMapping
@@ -69,14 +71,14 @@ public class BookingController {
         List<Booking> group = bookingService.roundTripGroup(b);
         model.addAttribute("group", group);
         model.addAttribute("payTotal", b.isHeld() ? bookingService.groupHeldTotal(group) : b.getTotalAmount());
+        model.addAttribute("txns", bookingService.transactions(b));
         RoutePlan plan = routePlanner.forBooking(b);
         if (plan != null) {
             model.addAttribute("plan", plan);
             model.addAttribute("routeJson", routePlanner.toJson(plan));
         }
         if (b.isPaid()) {
-            model.addAttribute("qr", qr.toDataUri("VIETGO|" + b.getCode() + "|" + b.getTicketType().name()
-                    + "|" + b.getPassengerCount(), 220));
+            model.addAttribute("qr", qr.toDataUri(signer.payload(b), 220));
             model.addAttribute("refund", bookingService.refundQuote(b, LocalDateTime.now()));
         }
         return "booking/detail";
@@ -127,8 +129,7 @@ public class BookingController {
             throw new BusinessException("Vé điện tử chỉ có sau khi thanh toán.");
         }
         model.addAttribute("b", b);
-        model.addAttribute("qr", qr.toDataUri("VIETGO|" + b.getCode() + "|" + b.getTicketType().name()
-                + "|" + b.getPassengerCount(), 260));
+        model.addAttribute("qr", qr.toDataUri(signer.payload(b), 260));
         return "booking/ticket";
     }
 }

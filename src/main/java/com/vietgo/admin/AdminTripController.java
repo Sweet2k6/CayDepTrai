@@ -90,6 +90,14 @@ public class AdminTripController {
         return "redirect:/admin/tau-hoa";
     }
 
+    @PostMapping("/tau-hoa/{id}/huy-chuyen")
+    public String trainCancel(@PathVariable Long id, @RequestParam(required = false) String reason,
+                              java.security.Principal principal, RedirectAttributes ra) {
+        int n = service.cancelTrain(id, reason, principal.getName());
+        ra.addFlashAttribute("success", "Đã hủy chuyến tàu và hoàn 100% cho " + n + " đơn đặt vé.");
+        return "redirect:/admin/tau-hoa";
+    }
+
     @PostMapping("/tau-hoa/{id}/trang-thai")
     public String trainToggle(@PathVariable Long id, RedirectAttributes ra) {
         TrainTrip t = service.toggleTrain(id);
@@ -147,6 +155,14 @@ public class AdminTripController {
         BusTrip b = service.saveBus(form);
         ra.addFlashAttribute("success", "Đã lưu chuyến xe " + b.getOperatorName() + " ("
                 + b.getOriginCity() + " → " + b.getDestinationCity() + ").");
+        return "redirect:/admin/xe-khach";
+    }
+
+    @PostMapping("/xe-khach/{id}/huy-chuyen")
+    public String busCancel(@PathVariable Long id, @RequestParam(required = false) String reason,
+                            java.security.Principal principal, RedirectAttributes ra) {
+        int n = service.cancelBus(id, reason, principal.getName());
+        ra.addFlashAttribute("success", "Đã hủy chuyến xe và hoàn 100% cho " + n + " đơn đặt vé.");
         return "redirect:/admin/xe-khach";
     }
 

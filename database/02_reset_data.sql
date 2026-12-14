@@ -1,6 +1,8 @@
 -- Xoa toan bo du lieu de ung dung sinh lai du lieu mau o lan chay tiep theo.
 USE VietGoDB;
 GO
+DELETE FROM chat_logs;
+DELETE FROM payment_transactions;
 DELETE FROM seat_locks;
 DELETE FROM booking_fee_lines;
 DELETE FROM tickets;

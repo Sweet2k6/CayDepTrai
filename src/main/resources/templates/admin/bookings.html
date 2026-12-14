@@ -55,7 +55,9 @@
                         <td class="r fw-semibold" th:text="${@fmt.money(b.totalAmount)}">0đ</td>
                         <td class="r small" th:text="${b.refundAmount > 0} ? ${@fmt.money(b.refundAmount)} : '—'">—</td>
                         <td class="r">
-                            <form th:if="${b.held or b.paid}" th:action="@{/admin/don-hang/{c}/huy(c=${b.code})}" method="post"
+                            <span class="pill pill-train mb-1" th:if="${b.checkedIn}" th:title="'Soát bởi ' + ${b.checkedInBy}"><i class="bi bi-check2-circle me-1"></i>Đã soát</span>
+                            <a class="btn btn-ghost btn-sm mb-1" th:if="${b.paid and !b.checkedIn}" th:href="@{/admin/soat-ve(q=${b.code})}"><i class="bi bi-qr-code-scan me-1"></i>Soát</a>
+                            <form th:if="${currentUser.admin and !b.checkedIn and (b.held or b.paid)}" th:action="@{/admin/don-hang/{c}/huy(c=${b.code})}" method="post"
                                   th:attr="data-confirm='Hủy đơn ' + ${b.code} + (${b.paid} ? ' và hoàn 100% cho khách?' : '?')" data-loading>
                                 <input type="hidden" name="reason" value="Nhà vận hành hủy đơn – hoàn 100%">
                                 <button class="btn btn-danger-soft btn-sm" type="submit">Hủy</button>

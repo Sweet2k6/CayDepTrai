@@ -3,6 +3,7 @@ package com.vietgo.config;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,7 +29,16 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/webjars/**", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/dang-nhap", "/dang-ky").permitAll()
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                // Chatbot tro giup: ai cung hoi duoc (dang nhap thi tra loi them ve don cua minh)
+                .requestMatchers("/api/chatbot/**", "/tro-giup").permitAll()
+                // --- Phan quyen khu vuc noi bo (RBAC) ---
+                // Chi quan tri: quan ly tai khoan, them/sua/tam dung/huy chuyen
+                .requestMatchers("/admin/nguoi-dung/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/tau-hoa", "/admin/xe-khach").hasAnyRole("ADMIN", "STAFF")
+                .requestMatchers("/admin/tau-hoa/**", "/admin/xe-khach/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/admin/don-hang/*/huy").hasRole("ADMIN")
+                // Nhan vien + quan tri: bang dieu khien, don hang, soat ve, lich tu van, hoi dap chatbot
+                .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/tau-hoa/dat-ve/**", "/xe-khach/dat-ve/**", "/don-hang/**",
                                  "/tu-van/**", "/tai-khoan/**").authenticated()
                 .anyRequest().permitAll())
@@ -58,6 +68,7 @@ public class SecurityConfig {
     private AuthenticationSuccessHandler successHandler() {
         SavedRequestAwareAuthenticationSuccessHandler userDelegate = new SavedRequestAwareAuthenticationSuccessHandler();
         userDelegate.setDefaultTargetUrl("/");
+        // Quan tri va nhan vien dang nhap xong vao thang khu vuc noi bo
         SavedRequestAwareAuthenticationSuccessHandler adminDelegate = new SavedRequestAwareAuthenticationSuccessHandler();
         adminDelegate.setDefaultTargetUrl("/admin");
         return (request, response, authentication) -> {
@@ -67,7 +78,7 @@ public class SecurityConfig {
                 return;
             }
             boolean admin = authentication.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_STAFF"));
             (admin ? adminDelegate : userDelegate).onAuthenticationSuccess(request, response, authentication);
         };
     }

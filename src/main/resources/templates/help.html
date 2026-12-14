@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trợ giúp & tư vấn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav(false)}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <div class="container">
+        <div class="page-head">
+            <div class="crumbs"><a th:href="@{/}">Trang chủ</a> / Trợ giúp & tư vấn</div>
+            <h1>Trợ giúp & tư vấn</h1>
+            <p class="text-soft" style="max-width:72ch">Hỏi trợ lý tự động bất cứ lúc nào: tìm chuyến tàu, xe theo ngày, tra cứu đơn,
+                tính thử tiền hoàn khi hủy, xem khung giờ tư vấn còn trống. Việc cần nhân viên xử lý, bạn đặt lịch tư vấn
+                hoặc gọi hotline.</p>
+        </div>
+
+        <div class="row g-4 section-sm pt-0">
+            <!-- Khung chat nhung -->
+            <div class="col-lg-7">
+                <div id="chat-embed"></div>
+                <p class="small text-soft mt-2 mb-0"><i class="bi bi-shield-check me-1"></i>
+                    Trợ lý chỉ tra cứu đơn của tài khoản đang đăng nhập. Câu trả lời lấy trực tiếp từ chính sách và dữ liệu chuyến
+                    đang mở bán của hệ thống.</p>
+            </div>
+
+            <!-- Cau hoi goi y + lien he -->
+            <div class="col-lg-5">
+                <div class="panel panel-pad mb-4">
+                    <h2 class="h6 mb-3">Bấm để hỏi nhanh</h2>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="help-ask" data-ask="Tàu Hà Nội đi Đà Nẵng ngày mai"><i class="bi bi-train-front"></i>Tàu Hà Nội đi Đà Nẵng ngày mai</button>
+                        <button type="button" class="help-ask" data-ask="Xe Sài Gòn đi Đà Lạt thứ 7 cho 2 người"><i class="bi bi-bus-front"></i>Xe Sài Gòn đi Đà Lạt thứ 7 cho 2 người</button>
+                        <button type="button" class="help-ask" data-ask="Giá tàu Sài Gòn đi Huế bao nhiêu?"><i class="bi bi-cash-coin"></i>Giá tàu Sài Gòn đi Huế bao nhiêu?</button>
+                        <button type="button" class="help-ask" data-ask="Vé của tôi"><i class="bi bi-ticket-perforated"></i>Vé của tôi</button>
+                        <button type="button" class="help-ask" data-ask="Lịch tư vấn còn trống ngày mai"><i class="bi bi-calendar2-check"></i>Lịch tư vấn còn trống ngày mai</button>
+                        <button type="button" class="help-ask" data-ask="Hủy vé tàu trước 10 tiếng mất bao nhiêu phí?"><i class="bi bi-arrow-counterclockwise"></i>Hủy vé tàu trước 10 tiếng mất bao nhiêu phí?</button>
+                    </div>
+                </div>
+
+                <div class="panel panel-pad">
+                    <h2 class="h6 mb-3">Cần người hỗ trợ trực tiếp?</h2>
+                    <div class="help-contact mb-3">
+                        <i class="bi bi-telephone"></i>
+                        <div><strong>Hotline 1900 6868</strong><div class="small text-soft">7:00 – 22:00 hằng ngày</div></div>
+                    </div>
+                    <div class="help-contact mb-3">
+                        <i class="bi bi-envelope"></i>
+                        <div><strong>hotro@vietgo.vn</strong><div class="small text-soft">Gửi kèm mã đơn để được xử lý nhanh</div></div>
+                    </div>
+                    <div class="help-contact mb-3">
+                        <i class="bi bi-calendar2-check"></i>
+                        <div><strong>Đặt lịch tư vấn</strong>
+                            <div class="small text-soft">Tại văn phòng, gọi điện hoặc video call; 08:00 – 20:00, thứ 2 – thứ 7.</div>
+                            <div class="small text-soft">Chủ đề: <span th:text="${#strings.listJoin(topics, ', ')}">...</span></div>
+                        </div>
+                    </div>
+                    <a class="btn btn-rail w-100" th:href="@{/tu-van}"><i class="bi bi-headset me-1"></i>Đặt lịch tư vấn</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cau hoi thuong gap: noi dung sinh tu cung kho tri thuc voi chatbot -->
+        <section class="section-sm pt-0">
+            <h2 class="h4 mb-3">Câu hỏi thường gặp</h2>
+            <div class="row g-4">
+                <div class="col-lg-6" th:each="g, gs : ${faqGroups}">
+                    <h3 class="h6 mb-2"><i class="bi me-1" th:classappend="${g.icon}"></i><span th:text="${g.title}">Nhóm</span></h3>
+                    <div class="accordion help-faq" th:id="'faq' + ${gs.index}">
+                        <div class="accordion-item" th:each="f, fs : ${g.items}">
+                            <h4 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        th:attr="data-bs-target='#faq' + ${gs.index} + '-' + ${fs.index}"
+                                        th:text="${f.question}">Câu hỏi</button>
+                            </h4>
+                            <div class="accordion-collapse collapse" th:id="'faq' + ${gs.index} + '-' + ${fs.index}"
+                                 th:attr="data-bs-parent='#faq' + ${gs.index}">
+                                <div class="accordion-body small" th:utext="${f.html}">Trả lời</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

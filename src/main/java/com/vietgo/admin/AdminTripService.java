@@ -26,10 +26,14 @@ public class AdminTripService {
     private final BusTripRepository busRepo;
     private final BookingRepository bookingRepo;
 
-    public AdminTripService(TrainTripRepository trainRepo, BusTripRepository busRepo, BookingRepository bookingRepo) {
+    private final com.vietgo.booking.BookingService bookingService;
+
+    public AdminTripService(TrainTripRepository trainRepo, BusTripRepository busRepo, BookingRepository bookingRepo,
+                            com.vietgo.booking.BookingService bookingService) {
         this.trainRepo = trainRepo;
         this.busRepo = busRepo;
         this.bookingRepo = bookingRepo;
+        this.bookingService = bookingService;
     }
 
     // ============================ TAU HOA ============================
@@ -133,6 +137,34 @@ public class AdminTripService {
             for (int i = 0; i < nz(f.getVip2Coaches()); i++) t.addCoach(no++, TrainCoachType.VIP_2);
         }
         return trainRepo.save(t);
+    }
+
+    /**
+     * HUY CHUYEN TAU (khac tam dung ban): ngung ban, huy toan bo don dang giu cho / da thanh toan
+     * va hoan 100% cho khach - trong cung mot giao dich. Tra ve so don duoc hoan.
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int cancelTrain(Long id, String reason, String actor) {
+        TrainTrip t = trainRepo.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy chuyến tàu"));
+        if (!t.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new com.vietgo.common.BusinessException("Chuyến tàu đã khởi hành, không thể hủy chuyến.");
+        }
+        t.setActive(false);
+        return bookingService.cancelAllOnTrip(com.vietgo.domain.TicketType.TRAIN, id,
+                reason == null || reason.isBlank() ? "Hủy chuyến tàu " + t.getTrainCode() + " – hoàn 100%" : reason,
+                LocalDateTime.now(), actor);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public int cancelBus(Long id, String reason, String actor) {
+        BusTrip b = busRepo.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy chuyến xe"));
+        if (!b.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new com.vietgo.common.BusinessException("Chuyến xe đã khởi hành, không thể hủy chuyến.");
+        }
+        b.setActive(false);
+        return bookingService.cancelAllOnTrip(com.vietgo.domain.TicketType.BUS, id,
+                reason == null || reason.isBlank() ? "Hủy chuyến xe " + b.getOperatorName() + " – hoàn 100%" : reason,
+                LocalDateTime.now(), actor);
     }
 
     @Transactional

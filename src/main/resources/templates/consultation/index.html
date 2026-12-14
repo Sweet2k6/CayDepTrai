@@ -31,7 +31,7 @@
                                     <label th:for="${#ids.prev('ticketType')}"><i class="bi" th:classappend="${t.icon}"></i><th:block th:text="${t.label}">Loại</th:block></label>
                                 </th:block>
                             </div>
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('ticketType')}" th:errors="*{ticketType}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('ticketType')}" th:text="${@fmt.firstError(#fields.errors('ticketType'))}"></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="topic">Nội dung</label>
@@ -39,7 +39,7 @@
                                 <option value="">— Chọn nội dung —</option>
                                 <option th:each="tp : ${topics}" th:value="${tp}" th:text="${tp}">Chủ đề</option>
                             </select>
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('topic')}" th:errors="*{topic}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('topic')}" th:text="${@fmt.firstError(#fields.errors('topic'))}"></div>
                         </div>
                         <div class="col-12">
                             <span class="form-label d-block">Hình thức</span>
@@ -57,7 +57,7 @@
                         <div class="col-md-6">
                             <label class="form-label" for="date">Ngày hẹn</label>
                             <input class="form-control" type="date" th:field="*{date}" th:min="${today}" th:max="${maxDate}" th:errorclass="is-invalid">
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('date')}" th:text="${@fmt.firstError(#fields.errors('date'))}"></div>
                         </div>
                     </div>
                     <span class="form-label d-block mt-2">Khung giờ <span class="text-soft fw-normal small">(số chỗ còn lại / 3 tư vấn viên)</span></span>
@@ -70,30 +70,30 @@
                         </div>
                     </div>
                     <div class="small text-soft mb-1" id="slot-empty" th:if="${#lists.isEmpty(slots)}">Chọn ngày để xem khung giờ.</div>
-                    <div class="invalid-feedback d-block mb-3" th:if="${#fields.hasErrors('slot')}" th:errors="*{slot}"></div>
+                    <div class="invalid-feedback d-block mb-3" th:if="${#fields.hasErrors('slot')}" th:text="${@fmt.firstError(#fields.errors('slot'))}"></div>
 
                     <h2 class="h6 mb-3 mt-4">3. Thông tin liên hệ</h2>
                     <div class="row g-3 mb-3">
                         <div class="col-md-4">
                             <label class="form-label" for="fullName">Họ tên</label>
                             <input class="form-control" type="text" th:field="*{fullName}" maxlength="100" th:errorclass="is-invalid">
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:text="${@fmt.firstError(#fields.errors('fullName'))}"></div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="phone">Điện thoại</label>
                             <input class="form-control" type="tel" th:field="*{phone}" maxlength="12" th:errorclass="is-invalid">
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:text="${@fmt.firstError(#fields.errors('phone'))}"></div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="email">Email</label>
                             <input class="form-control" type="email" th:field="*{email}" maxlength="120" th:errorclass="is-invalid">
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:text="${@fmt.firstError(#fields.errors('email'))}"></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="note">Mô tả nhu cầu <span class="text-soft fw-normal">(không bắt buộc)</span></label>
                             <textarea class="form-control" th:field="*{note}" rows="3" maxlength="500"
                                       placeholder="VD: đoàn 10 người, đi Đà Nẵng ngày 20, cần toa giường nằm" th:errorclass="is-invalid"></textarea>
-                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('note')}" th:text="${@fmt.firstError(#fields.errors('note'))}"></div>
                         </div>
                     </div>
                     <button class="btn btn-rail btn-lg" type="submit"><i class="bi bi-calendar2-check me-2"></i>Đặt lịch hẹn</button>

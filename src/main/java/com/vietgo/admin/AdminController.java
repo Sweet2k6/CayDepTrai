@@ -45,10 +45,13 @@ public class AdminController {
     private final ConsultationService consultationService;
     private final UserService userService;
     private final CurrentUser currentUser;
+    private final com.vietgo.booking.TicketSigner signer;
+    private final com.vietgo.chatbot.ChatLogRepository chatLogRepo;
 
     public AdminController(BookingRepository bookingRepo, ConsultationRepository consultRepo, UserRepository userRepo,
                            TrainTripRepository trainRepo, BusTripRepository busRepo, BookingService bookingService,
-                           ConsultationService consultationService, UserService userService, CurrentUser currentUser) {
+                           ConsultationService consultationService, UserService userService, CurrentUser currentUser,
+                           com.vietgo.booking.TicketSigner signer, com.vietgo.chatbot.ChatLogRepository chatLogRepo) {
         this.bookingRepo = bookingRepo;
         this.consultRepo = consultRepo;
         this.userRepo = userRepo;
@@ -58,6 +61,8 @@ public class AdminController {
         this.consultationService = consultationService;
         this.userService = userService;
         this.currentUser = currentUser;
+        this.signer = signer;
+        this.chatLogRepo = chatLogRepo;
     }
 
     @GetMapping
@@ -105,6 +110,9 @@ public class AdminController {
                 .filter(c -> c.getStatus().isActive() && c.isUpcoming())
                 .sorted((a, b) -> a.getAppointmentTime().compareTo(b.getAppointmentTime()))
                 .limit(6).toList());
+        LocalDateTime startOfDay = today.atStartOfDay();
+        model.addAttribute("checkedInToday", bookingRepo.countByCheckedInAtAfter(startOfDay));
+        model.addAttribute("unansweredChat", chatLogRepo.countByMatchedFalseAndCreatedAtAfter(startOfDay.minusDays(7)));
         model.addAttribute("section", "dashboard");
         return "admin/dashboard";
     }
@@ -137,10 +145,60 @@ public class AdminController {
     @PostMapping("/don-hang/{code}/huy")
     public String cancelBooking(@PathVariable String code, @RequestParam(required = false) String reason,
                                 RedirectAttributes ra) {
-        Booking b = bookingService.cancelByAdmin(code, reason, LocalDateTime.now());
+        Booking b = bookingService.cancelByOperator(code, reason, LocalDateTime.now(), currentUser.require().getEmail());
         ra.addFlashAttribute("success", "Đã hủy đơn " + code
                 + (b.getRefundAmount() > 0 ? " và hoàn 100% cho khách." : "."));
         return "redirect:/admin/don-hang";
+    }
+
+    // ---------------- Soat ve (nhan vien tai cua ga / ben xe) ----------------
+
+    /**
+     * Nhan vien quet ma QR tren ve (may quet cam tay go chuoi vao o nhap + Enter) hoac go ma don.
+     * He thong kiem tra chu ky QR, trang thai don va khung gio soat ve roi cho phep xac nhan len tau/xe.
+     */
+    @GetMapping("/soat-ve")
+    public String checkInPage(@RequestParam(required = false) String q, Model model) {
+        LocalDateTime now = LocalDateTime.now();
+        if (q != null && !q.isBlank()) {
+            try {
+                String code = signer.extractCode(q);
+                Booking b = bookingService.findForCheckIn(code);
+                model.addAttribute("b", b);
+                model.addAttribute("problem", bookingService.checkInProblem(b, now));
+                model.addAttribute("code", code);
+            } catch (com.vietgo.common.BusinessException | com.vietgo.common.NotFoundException e) {
+                model.addAttribute("lookupError", e.getMessage());
+            }
+        }
+        model.addAttribute("q", q);
+        model.addAttribute("recentCheckIns", bookingRepo.findTop20ByCheckedInAtAfterOrderByCheckedInAtDesc(
+                LocalDate.now().atStartOfDay()));
+        model.addAttribute("section", "checkin");
+        return "admin/checkin";
+    }
+
+    @PostMapping("/soat-ve/{code}")
+    public String checkIn(@PathVariable String code, RedirectAttributes ra) {
+        Booking b = bookingService.checkIn(code, currentUser.require(), LocalDateTime.now());
+        ra.addFlashAttribute("success", "Đã soát vé đơn " + b.getCode() + " – " + b.getPassengerCount()
+                + " khách lên " + (b.isTrain() ? "tàu " + b.getTrainTrip().getTrainCode() : "xe") + ".");
+        return "redirect:/admin/soat-ve?q=" + b.getCode();
+    }
+
+    // ---------------- Hoi dap chatbot ----------------
+
+    @GetMapping("/hoi-dap")
+    public String chatLogs(@RequestParam(required = false, defaultValue = "false") boolean unanswered, Model model) {
+        model.addAttribute("logs", unanswered
+                ? chatLogRepo.findTop200ByMatchedFalseOrderByCreatedAtDesc()
+                : chatLogRepo.findTop200ByOrderByCreatedAtDesc());
+        model.addAttribute("unanswered", unanswered);
+        model.addAttribute("total", chatLogRepo.count());
+        model.addAttribute("missCount", chatLogRepo.countByMatchedFalse());
+        model.addAttribute("topIntents", chatLogRepo.countByIntent());
+        model.addAttribute("section", "chat");
+        return "admin/chat-logs";
     }
 
     // ---------------- Lich tu van ----------------
@@ -169,8 +227,39 @@ public class AdminController {
     @GetMapping("/nguoi-dung")
     public String users(Model model) {
         model.addAttribute("users", userRepo.findAllByOrderByCreatedAtDesc());
+        model.addAttribute("staffForm", new StaffForm());
         model.addAttribute("section", "users");
         return "admin/users";
+    }
+
+    @PostMapping("/nguoi-dung/{id}/vai-tro")
+    public String changeRole(@PathVariable Long id, @RequestParam Role role, RedirectAttributes ra) {
+        var u = userService.changeRole(id, role, currentUser.require());
+        ra.addFlashAttribute("success", "Đã chuyển " + u.getEmail() + " sang vai trò " + u.getRole().getLabel() + ".");
+        return "redirect:/admin/nguoi-dung";
+    }
+
+    @PostMapping("/nguoi-dung/nhan-vien")
+    public String createStaff(@jakarta.validation.Valid @org.springframework.web.bind.annotation.ModelAttribute("staffForm") StaffForm form,
+                              org.springframework.validation.BindingResult result, Model model, RedirectAttributes ra) {
+        if (!result.hasErrors()) userService.createStaff(form, result);
+        if (result.hasErrors()) {
+            form.setPassword(null);
+            model.addAttribute("users", userRepo.findAllByOrderByCreatedAtDesc());
+            model.addAttribute("section", "users");
+            model.addAttribute("openStaffForm", true);
+            return "admin/users";
+        }
+        ra.addFlashAttribute("success", "Đã tạo tài khoản nhân viên " + form.getEmail().trim().toLowerCase() + ".");
+        return "redirect:/admin/nguoi-dung";
+    }
+
+    @PostMapping("/nguoi-dung/{id}/mat-khau-tam")
+    public String resetPassword(@PathVariable Long id, RedirectAttributes ra) {
+        String temp = userService.resetPassword(id, currentUser.require());
+        ra.addFlashAttribute("tempPassword", temp);
+        ra.addFlashAttribute("tempPasswordFor", userRepo.findById(id).map(u -> u.getEmail()).orElse(""));
+        return "redirect:/admin/nguoi-dung";
     }
 
     @PostMapping("/nguoi-dung/{id}/khoa")

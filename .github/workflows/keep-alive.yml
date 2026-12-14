@@ -1,0 +1,16 @@
+# Goi web VietGo tren Render dinh ky de goi mien phi khong "ngu"
+# (Render tat may sau 15 phut khong co truy cap).
+name: Keep VietGo awake
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping
+        run: curl -fsS -o /dev/null -m 180 -w "HTTP %{http_code} in %{time_total}s\n" https://caydeptrai-update.onrender.com/ || true

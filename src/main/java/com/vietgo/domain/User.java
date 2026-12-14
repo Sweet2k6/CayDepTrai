@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** Tai khoan nguoi dung (khach hang / quan tri). */
+/** Tai khoan nguoi dung (khach hang / nhan vien / quan tri). */
 @Entity
 @Table(name = "app_users")
 public class User {
@@ -111,5 +111,14 @@ public class User {
 
     public boolean isAdmin() {
         return role == Role.ADMIN;
+    }
+
+    public boolean isStaff() {
+        return role == Role.STAFF;
+    }
+
+    /** Nhan vien hoac quan tri: duoc vao khu vuc noi bo /admin. */
+    public boolean isInternal() {
+        return role == Role.ADMIN || role == Role.STAFF;
     }
 }

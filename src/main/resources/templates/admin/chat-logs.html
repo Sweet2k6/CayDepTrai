@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hỏi đáp chatbot')}"></head>
+<body class="no-foot-gap">
+<nav th:replace="~{fragments/layout :: nav(false)}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<div class="admin-shell">
+    <aside th:replace="~{admin/_side :: side(${section})}"></aside>
+    <main class="admin-main">
+        <h1 class="h3 mb-1">Nhật ký hỏi đáp chatbot</h1>
+        <p class="text-soft small mb-3">Mỗi câu hỏi gửi tới trợ lý tự động được ghi lại cùng ý định nhận diện được. Câu bot chưa hiểu
+            là nguồn để bổ sung từ khóa và câu trả lời mới vào kho tri thức.</p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4"><div class="stat"><div class="lbl"><span class="ic"><i class="bi bi-chat-dots"></i></span>Tổng câu hỏi</div>
+                <div class="val" th:text="${total}">0</div></div></div>
+            <div class="col-sm-4"><div class="stat coach"><div class="lbl"><span class="ic"><i class="bi bi-question-circle"></i></span>Chưa hiểu</div>
+                <div class="val" th:text="${missCount}">0</div>
+                <div class="sub" th:text="${total > 0} ? 'Tỷ lệ hiểu ' + ${(total - missCount) * 100 / total} + '%' : ''">tỷ lệ</div></div></div>
+            <div class="col-sm-4"><div class="stat rail"><div class="lbl"><span class="ic"><i class="bi bi-bar-chart"></i></span>Chủ đề hỏi nhiều</div>
+                <div class="small mt-1" th:each="t, ts : ${topIntents}" th:if="${ts.index < 4}">
+                    <span th:text="${t[0]}">intent</span>: <strong th:text="${t[1]}">0</strong></div></div></div>
+        </div>
+
+        <div class="filter-tabs mb-3">
+            <a th:href="@{/admin/hoi-dap}" th:classappend="${!unanswered} ? 'active' : ''">Tất cả</a>
+            <a th:href="@{/admin/hoi-dap(unanswered=true)}" th:classappend="${unanswered} ? 'active' : ''">Chưa hiểu</a>
+        </div>
+
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="table-x">
+                    <thead><tr><th>Thời gian</th><th>Câu hỏi</th><th>Ý định</th><th>Người hỏi</th><th>Câu trả lời (rút gọn)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${logs}">
+                        <td class="small text-nowrap" th:text="${@fmt.dateTime(l.createdAt)}">t</td>
+                        <td class="fw-semibold" th:text="${l.question}">câu hỏi</td>
+                        <td><span class="pill" th:classappend="${l.matched} ? 'pill-train' : 'pill-bus'" th:text="${l.intent}">intent</span></td>
+                        <td class="small" th:text="${l.userEmail != null} ? ${l.userEmail} : 'Khách vãng lai'">email</td>
+                        <td class="small text-soft" th:text="${#strings.abbreviate(l.answer, 120)}">trả lời</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(logs)}"><td colspan="5" class="text-center text-soft py-4">Chưa có câu hỏi nào.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

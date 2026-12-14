@@ -45,4 +45,7 @@ public interface BusTripRepository extends JpaRepository<BusTrip, Long> {
 
     @Query("select b from BusTrip b where b.departureTime >= :from order by b.departureTime asc")
     List<BusTrip> findUpcoming(@Param("from") LocalDateTime from);
+
+    /** Dung de bo sung lich chay mau cho nhung ngay con thieu. */
+    long countByDepartureTimeGreaterThanEqualAndDepartureTimeLessThan(LocalDateTime from, LocalDateTime to);
 }

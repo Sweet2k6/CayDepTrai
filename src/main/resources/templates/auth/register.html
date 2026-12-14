@@ -21,7 +21,7 @@
                         <input class="form-control" type="text" th:field="*{fullName}" maxlength="100" autocomplete="name"
                                placeholder="Nguyễn Văn A" th:errorclass="is-invalid">
                     </div>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:text="${@fmt.firstError(#fields.errors('fullName'))}"></div>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-sm-6">
@@ -31,7 +31,7 @@
                             <input class="form-control" type="email" th:field="*{email}" maxlength="120" autocomplete="email"
                                    placeholder="ban@email.com" th:errorclass="is-invalid">
                         </div>
-                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:text="${@fmt.firstError(#fields.errors('email'))}"></div>
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label" for="phone">Số điện thoại</label>
@@ -40,7 +40,7 @@
                             <input class="form-control" type="tel" th:field="*{phone}" maxlength="12" autocomplete="tel"
                                    placeholder="0912345678" th:errorclass="is-invalid">
                         </div>
-                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:text="${@fmt.firstError(#fields.errors('phone'))}"></div>
                     </div>
                 </div>
                 <div class="mb-3">
@@ -59,7 +59,7 @@
                         <li data-rule="lower">Chữ thường</li>
                         <li data-rule="digit">Chữ số</li>
                     </ul>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:text="${@fmt.firstError(#fields.errors('password'))}"></div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="confirmPassword">Nhập lại mật khẩu</label>
@@ -69,13 +69,13 @@
                                placeholder="Nhập lại mật khẩu" th:errorclass="is-invalid">
                         <button type="button" class="toggle-pass" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
                     </div>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('confirmPassword')}" th:text="${@fmt.firstError(#fields.errors('confirmPassword'))}"></div>
                 </div>
                 <div class="form-check mb-4">
                     <input class="form-check-input" type="checkbox" th:field="*{agree}" th:errorclass="is-invalid">
                     <label class="form-check-label" th:for="${#ids.prev('agree')}">Tôi đồng ý với điều khoản sử dụng và
                         <a href="/chinh-sach">chính sách hoàn hủy vé</a></label>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('agree')}" th:errors="*{agree}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('agree')}" th:text="${@fmt.firstError(#fields.errors('agree'))}"></div>
                 </div>
                 <button class="btn btn-rail btn-lg w-100" type="submit">Tạo tài khoản</button>
             </form>

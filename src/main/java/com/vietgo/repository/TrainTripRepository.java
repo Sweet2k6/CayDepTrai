@@ -46,4 +46,7 @@ public interface TrainTripRepository extends JpaRepository<TrainTrip, Long> {
     boolean existsByTrainCodeAndDepartureTime(String trainCode, LocalDateTime departureTime);
 
     boolean existsByTrainCodeAndDepartureTimeAndIdNot(String trainCode, LocalDateTime departureTime, Long id);
+
+    /** Dung de bo sung lich chay mau cho nhung ngay con thieu. */
+    long countByDepartureTimeGreaterThanEqualAndDepartureTimeLessThan(LocalDateTime from, LocalDateTime to);
 }

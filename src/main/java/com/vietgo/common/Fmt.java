@@ -27,6 +27,16 @@ public class Fmt {
         return new DecimalFormat("#,##0", s);
     }
 
+    /** Dinh dang tien dung ngoai Thymeleaf (service, chatbot): 1250000 -> "1.250.000đ". */
+    public static String vnd(long amount) {
+        return (amount < 0 ? "−" : "") + moneyFormat().format(Math.abs(amount)) + "đ";
+    }
+
+    /** 1250000 -> "1.250.000" dung ngoai Thymeleaf. */
+    public static String num(long amount) {
+        return moneyFormat().format(amount);
+    }
+
     /** 1250000 -> "1.250.000đ" */
     public String money(Long amount) {
         if (amount == null) return "0đ";
@@ -95,5 +105,14 @@ public class Fmt {
     public String maskId(String id) {
         if (id == null || id.length() < 6) return id == null ? "" : id;
         return id.substring(0, 4) + "*".repeat(id.length() - 8 > 0 ? id.length() - 8 : 2) + id.substring(id.length() - 4);
+    }
+
+    /**
+     * Mot o nhap chi hien mot loi: uu tien loi "Vui long nhap/chon..." (o bo trong),
+     * tranh viec de trong ma hien ca 3 loi (bat buoc + do dai + dinh dang) cung luc.
+     */
+    public String firstError(java.util.List<String> errors) {
+        if (errors == null || errors.isEmpty()) return "";
+        return errors.stream().filter(e -> e.startsWith("Vui lòng")).findFirst().orElse(errors.get(0));
     }
 }

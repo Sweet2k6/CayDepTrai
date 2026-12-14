@@ -8,7 +8,54 @@
 <div class="admin-shell">
     <aside th:replace="~{admin/_side :: side(${section})}"></aside>
     <main class="admin-main">
-        <h1 class="h3 mb-3">Người dùng</h1>
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">Người dùng & nhân viên</h1>
+                <div class="text-soft small">Ba vai trò: <strong>Khách hàng</strong> đặt vé; <strong>Nhân viên</strong> soát vé, xử lý đơn và lịch tư vấn;
+                    <strong>Quản trị viên</strong> quản lý chuyến, doanh thu và tài khoản.</div>
+            </div>
+            <button class="btn btn-rail btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#staffBox"
+                    aria-controls="staffBox" th:attr="aria-expanded=${openStaffForm != null}">
+                <i class="bi bi-person-plus me-1"></i>Thêm nhân viên</button>
+        </div>
+
+        <div class="alert alert-warning d-flex gap-2 align-items-start" role="alert" th:if="${tempPassword != null}">
+            <i class="bi bi-key mt-1"></i>
+            <div>Mật khẩu tạm của <strong th:text="${tempPasswordFor}">email</strong>:
+                <code class="fs-6" th:text="${tempPassword}">xxxx</code><br>
+                <span class="small">Chỉ hiện một lần. Đọc cho khách sau khi đã xác minh số điện thoại hoặc email đăng ký; khách đăng nhập rồi đổi mật khẩu ngay trong mục Tài khoản.</span></div>
+        </div>
+
+        <div id="staffBox" class="collapse mb-4" th:classappend="${openStaffForm != null} ? 'show' : ''">
+            <form class="panel panel-pad" th:action="@{/admin/nguoi-dung/nhan-vien}" th:object="${staffForm}" method="post" novalidate data-loading>
+                <h2 class="h6 mb-3">Tạo tài khoản nhân viên</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="sfName">Họ tên</label>
+                        <input class="form-control" id="sfName" th:field="*{fullName}" th:errorclass="is-invalid" placeholder="Nguyễn Văn A">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:text="${@fmt.firstError(#fields.errors('fullName'))}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="sfEmail">Email đăng nhập</label>
+                        <input class="form-control" id="sfEmail" th:field="*{email}" th:errorclass="is-invalid" placeholder="ten@vietgo.vn">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:text="${@fmt.firstError(#fields.errors('email'))}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="sfPhone">Số điện thoại</label>
+                        <input class="form-control" id="sfPhone" th:field="*{phone}" th:errorclass="is-invalid" placeholder="09xxxxxxxx">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:text="${@fmt.firstError(#fields.errors('phone'))}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="sfPass">Mật khẩu tạm</label>
+                        <input class="form-control" id="sfPass" type="password" th:field="*{password}" th:errorclass="is-invalid" autocomplete="new-password">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:text="${@fmt.firstError(#fields.errors('password'))}"></div>
+                        <div class="form-text">Tối thiểu 8 ký tự, có chữ hoa, chữ thường và chữ số. Nhân viên tự đổi sau khi đăng nhập.</div>
+                    </div>
+                </div>
+                <button class="btn btn-rail mt-3" type="submit">Tạo tài khoản</button>
+            </form>
+        </div>
+
         <div class="panel">
             <div class="table-wrap">
                 <table class="table-x">
@@ -20,15 +67,31 @@
                             <div><div class="fw-semibold" th:text="${u.fullName}">Tên</div><div class="small text-soft" th:text="${u.email}">email</div></div>
                         </div></td>
                         <td class="small" th:text="${u.phone}">SĐT</td>
-                        <td><span class="pill" th:classappend="${u.admin} ? 'pill-bus' : ''" th:text="${u.role.label}">vai trò</span></td>
+                        <td>
+                            <span class="pill" th:if="${u.admin}" th:classappend="'pill-bus'" th:text="${u.role.label}">vai trò</span>
+                            <form th:unless="${u.admin}" class="d-flex gap-1 align-items-center" th:action="@{/admin/nguoi-dung/{id}/vai-tro(id=${u.id})}" method="post"
+                                  th:attr="data-confirm='Đổi vai trò của ' + ${u.email} + '?'">
+                                <select class="form-select form-select-sm" name="role" style="width:auto" aria-label="Vai trò">
+                                    <option value="USER" th:selected="${u.role.name() == 'USER'}">Khách hàng</option>
+                                    <option value="STAFF" th:selected="${u.role.name() == 'STAFF'}">Nhân viên</option>
+                                </select>
+                                <button class="btn btn-ghost btn-sm" type="submit" title="Lưu vai trò"><i class="bi bi-check2"></i></button>
+                            </form>
+                        </td>
                         <td class="small" th:text="${@fmt.date(u.createdAt)}">ngày</td>
                         <td><span class="status" th:classappend="${u.enabled} ? 'status-paid' : 'status-cancelled'" th:text="${u.enabled} ? 'Hoạt động' : 'Đã khóa'">tt</span></td>
                         <td class="r">
+                            <div class="d-inline-flex gap-1">
+                            <form th:if="${u.id != currentUser.id and !u.admin}" th:action="@{/admin/nguoi-dung/{id}/mat-khau-tam(id=${u.id})}" method="post"
+                                  th:attr="data-confirm='Cấp mật khẩu tạm mới cho ' + ${u.email} + '? Mật khẩu cũ sẽ không dùng được nữa.'" data-loading>
+                                <button class="btn btn-ghost btn-sm" type="submit" title="Khách quên mật khẩu: cấp mật khẩu tạm">Cấp MK tạm</button>
+                            </form>
                             <form th:if="${u.id != currentUser.id}" th:action="@{/admin/nguoi-dung/{id}/khoa(id=${u.id})}" method="post"
                                   th:attr="data-confirm=${u.enabled} ? 'Khóa tài khoản ' + ${u.email} + '?' : 'Mở khóa tài khoản ' + ${u.email} + '?'" data-loading>
                                 <button class="btn btn-sm" th:classappend="${u.enabled} ? 'btn-danger-soft' : 'btn-ghost'" type="submit"
                                         th:text="${u.enabled} ? 'Khóa' : 'Mở khóa'">Khóa</button>
                             </form>
+                            </div>
                         </td>
                     </tr>
                     </tbody>

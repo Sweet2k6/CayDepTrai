@@ -2,15 +2,21 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 <aside th:fragment="side(section)" class="admin-side">
+    <div class="role-tag" th:if="${currentUser != null}">
+        <i class="bi" th:classappend="${currentUser.admin} ? 'bi-shield-lock' : 'bi-person-badge'"></i>
+        <span th:text="${currentUser.role.label}">Vai trò</span>
+    </div>
     <div class="lbl">Tổng quan</div>
     <a th:href="@{/admin}" th:classappend="${section == 'dashboard'} ? 'active' : ''"><i class="bi bi-speedometer2"></i>Bảng điều khiển</a>
     <div class="lbl">Vận hành</div>
     <a th:href="@{/admin/tau-hoa}" th:classappend="${section == 'trains'} ? 'active' : ''"><i class="bi bi-train-front"></i>Chuyến tàu</a>
     <a th:href="@{/admin/xe-khach}" th:classappend="${section == 'buses'} ? 'active' : ''"><i class="bi bi-bus-front"></i>Chuyến xe</a>
     <a th:href="@{/admin/don-hang}" th:classappend="${section == 'bookings'} ? 'active' : ''"><i class="bi bi-receipt"></i>Đơn đặt vé</a>
+    <a th:href="@{/admin/soat-ve}" th:classappend="${section == 'checkin'} ? 'active' : ''"><i class="bi bi-qr-code-scan"></i>Soát vé</a>
     <a th:href="@{/admin/tu-van}" th:classappend="${section == 'consultations'} ? 'active' : ''"><i class="bi bi-headset"></i>Lịch tư vấn</a>
+    <a th:href="@{/admin/hoi-dap}" th:classappend="${section == 'chat'} ? 'active' : ''"><i class="bi bi-chat-dots"></i>Hỏi đáp chatbot</a>
     <div class="lbl">Hệ thống</div>
-    <a th:href="@{/admin/nguoi-dung}" th:classappend="${section == 'users'} ? 'active' : ''"><i class="bi bi-people"></i>Người dùng</a>
+    <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/admin/nguoi-dung}" th:classappend="${section == 'users'} ? 'active' : ''"><i class="bi bi-people"></i>Người dùng & nhân viên</a>
     <a th:href="@{/}"><i class="bi bi-box-arrow-up-right"></i>Xem trang khách</a>
 </aside>
 </body>

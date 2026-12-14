@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -89,6 +90,7 @@ public class DataSeeder implements CommandLineRunner {
     private final BookingService bookingService;
     private final TrainService trainService;
     private final TransactionTemplate tx;
+    private final SchemaPatcher schemaPatcher;
 
     @Value("${app.seed.enabled:true}")
     private boolean enabled;
@@ -98,7 +100,8 @@ public class DataSeeder implements CommandLineRunner {
 
     public DataSeeder(UserRepository userRepo, TrainTripRepository trainRepo, BusTripRepository busRepo,
                       BookingRepository bookingRepo, ConsultationRepository consultRepo, PasswordEncoder encoder,
-                      BookingService bookingService, TrainService trainService, TransactionTemplate tx) {
+                      BookingService bookingService, TrainService trainService, TransactionTemplate tx,
+                      SchemaPatcher schemaPatcher) {
         this.userRepo = userRepo;
         this.trainRepo = trainRepo;
         this.busRepo = busRepo;
@@ -108,14 +111,16 @@ public class DataSeeder implements CommandLineRunner {
         this.bookingService = bookingService;
         this.trainService = trainService;
         this.tx = tx;
+        this.schemaPatcher = schemaPatcher;
     }
 
     @Override
     public void run(String... args) {
+        schemaPatcher.patch();
         if (!enabled) return;
         seedUsers();
-        if (trainRepo.count() == 0) seedTrains();
-        if (busRepo.count() == 0) seedBuses();
+        ensureStaffAccount();
+        extendSchedule();
         if (bookingRepo.count() == 0) {
             try {
                 seedDemoBookings();
@@ -126,6 +131,39 @@ public class DataSeeder implements CommandLineRunner {
         if (consultRepo.count() == 0) seedConsultations();
     }
 
+    // ------------------------------------------------------------------ lich chay cuon chieu
+
+    /**
+     * Lich chay mau luon phu kin tu hom nay den {@code app.seed.days} ngay toi.
+     * Truoc day chi sinh lich khi bang con trong, nen database tao tu thang truoc
+     * se het chuyen. Nay moi lan khoi dong (va 00:10 hang dem) bo sung nhung ngay
+     * con thieu; ngay nao da co chuyen (ke ca chuyen quan tri vien tu them) thi giu nguyen.
+     */
+    public void extendSchedule() {
+        LocalDate today = LocalDate.now();
+        List<LocalDate> trainDays = new ArrayList<>();
+        List<LocalDate> busDays = new ArrayList<>();
+        for (int d = 0; d <= days; d++) {
+            LocalDate day = today.plusDays(d);
+            LocalDateTime from = day.atStartOfDay(), to = day.plusDays(1).atStartOfDay();
+            if (trainRepo.countByDepartureTimeGreaterThanEqualAndDepartureTimeLessThan(from, to) == 0) trainDays.add(day);
+            if (busRepo.countByDepartureTimeGreaterThanEqualAndDepartureTimeLessThan(from, to) == 0) busDays.add(day);
+        }
+        if (!trainDays.isEmpty()) seedTrains(trainDays);
+        if (!busDays.isEmpty()) seedBuses(busDays);
+    }
+
+    /** Moi dem bo sung them ngay cuoi cua lich, de ung dung chay lien tuc nhieu ngay van con chuyen de dat. */
+    @Scheduled(cron = "0 10 0 * * *", zone = "Asia/Ho_Chi_Minh")
+    public void extendScheduleNightly() {
+        if (!enabled) return;
+        try {
+            extendSchedule();
+        } catch (Exception e) {
+            log.warn("Khong bo sung duoc lich chay: {}", e.getMessage());
+        }
+    }
+
     // ------------------------------------------------------------------ users
 
     private void seedUsers() {
@@ -134,6 +172,14 @@ public class DataSeeder implements CommandLineRunner {
         userRepo.save(user("Nguyễn Minh Anh", "khachhang@vietgo.vn", "0912345678", "Khach@123", Role.USER));
         userRepo.save(user("Trần Thu Hà", "thuha@vietgo.vn", "0987654321", "Khach@123", Role.USER));
         log.info("Da tao tai khoan mau: admin@vietgo.vn / Admin@123 - khachhang@vietgo.vn / Khach@123");
+    }
+
+    /** Tai khoan nhan vien mau - tao them ca khi database da co du lieu tu phien ban cu. */
+    private void ensureStaffAccount() {
+        if (userRepo.existsByEmailIgnoreCase("nhanvien@vietgo.vn")) return;
+        String phone = userRepo.existsByPhone("0901000002") ? "0901000012" : "0901000002";
+        userRepo.save(user("Lê Hoàng Nam", "nhanvien@vietgo.vn", phone, "NhanVien@123", Role.STAFF));
+        log.info("Da tao tai khoan nhan vien mau: nhanvien@vietgo.vn / NhanVien@123");
     }
 
     private User user(String name, String email, String phone, String pass, Role role) {
@@ -148,7 +194,7 @@ public class DataSeeder implements CommandLineRunner {
 
     // ------------------------------------------------------------------ trains
 
-    private void seedTrains() {
+    private void seedTrains(List<LocalDate> seedDays) {
         String hn = "Hà Nội", sg = "Sài Gòn", dn = "Đà Nẵng", hue = "Huế", vinh = "Vinh";
         String nt = "Nha Trang", qn = "Quy Nhơn (Diêu Trì)", pt = "Phan Thiết";
         List<TrainLine> lines = List.of(
@@ -199,10 +245,8 @@ public class DataSeeder implements CommandLineRunner {
                 new TrainLine("SPT4", sg, pt, LocalTime.of(15, 30), "day"),
                 new TrainLine("SPT3", pt, sg, LocalTime.of(7, 0), "day"));
 
-        LocalDate start = LocalDate.now();
         List<TrainTrip> batch = new ArrayList<>();
-        for (int d = 0; d <= days; d++) {
-            LocalDate day = start.plusDays(d);
+        for (LocalDate day : seedDays) {
             for (TrainLine l : lines) {
                 int km = Railway.distanceKm(l.from(), l.to());
                 long minutes = Math.round(km / TRAIN_SPEED.get(l.profile()) * 60 / 5) * 5;
@@ -221,12 +265,12 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
         trainRepo.saveAll(batch);
-        log.info("Da tao {} chuyen tau mau", batch.size());
+        log.info("Da tao {} chuyen tau mau cho {} ngay", batch.size(), seedDays.size());
     }
 
     // ------------------------------------------------------------------ buses
 
-    private void seedBuses() {
+    private void seedBuses(List<LocalDate> seedDays) {
         String hcm = "TP. Hồ Chí Minh", hn = "Hà Nội", dn = "Đà Nẵng";
         List<BusLine> lines = List.of(
                 // Tu TP. Ho Chi Minh
@@ -358,10 +402,8 @@ public class DataSeeder implements CommandLineRunner {
                         "Văn phòng Hoàn Kiếm – 30 Trần Nhật Duật;Bến xe Nước Ngầm",
                         "Văn phòng Huế – 15 Lê Lợi;Đại Nội Huế"));
 
-        LocalDate start = LocalDate.now();
         List<BusTrip> batch = new ArrayList<>();
-        for (int d = 0; d <= days; d++) {
-            LocalDate day = start.plusDays(d);
+        for (LocalDate day : seedDays) {
             for (BusLine l : lines) {
                 for (LocalTime dep : l.deps()) {
                     batch.add(bus(l, day.atTime(dep), false));
@@ -370,7 +412,7 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
         busRepo.saveAll(batch);
-        log.info("Da tao {} chuyen xe mau", batch.size());
+        log.info("Da tao {} chuyen xe mau cho {} ngay", batch.size(), seedDays.size());
     }
 
     private BusTrip bus(BusLine l, LocalDateTime dep, boolean reverse) {

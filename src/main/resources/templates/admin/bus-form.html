@@ -24,17 +24,17 @@
                 <div class="col-md-6">
                     <label class="form-label" for="operatorName">Nhà xe</label>
                     <input class="form-control" th:field="*{operatorName}" maxlength="80" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('operatorName')}" th:errors="*{operatorName}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('operatorName')}" th:text="${@fmt.firstError(#fields.errors('operatorName'))}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="licensePlate">Biển số</label>
                     <input class="form-control text-uppercase" th:field="*{licensePlate}" maxlength="12" placeholder="51B-123.45" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('licensePlate')}" th:errors="*{licensePlate}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('licensePlate')}" th:text="${@fmt.firstError(#fields.errors('licensePlate'))}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="basePrice">Giá vé gốc (đ)</label>
                     <input class="form-control" type="number" th:field="*{basePrice}" min="50000" step="1000" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('basePrice')}" th:errors="*{basePrice}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('basePrice')}" th:text="${@fmt.firstError(#fields.errors('basePrice'))}"></div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="originCity">Nơi đi</label>
@@ -42,7 +42,7 @@
                         <option value="">— Chọn —</option>
                         <option th:each="c : ${cities}" th:value="${c}" th:text="${c}">tp</option>
                     </select>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('originCity')}" th:errors="*{originCity}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('originCity')}" th:text="${@fmt.firstError(#fields.errors('originCity'))}"></div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="destinationCity">Nơi đến</label>
@@ -50,34 +50,34 @@
                         <option value="">— Chọn —</option>
                         <option th:each="c : ${cities}" th:value="${c}" th:text="${c}">tp</option>
                     </select>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('destinationCity')}" th:errors="*{destinationCity}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('destinationCity')}" th:text="${@fmt.firstError(#fields.errors('destinationCity'))}"></div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" for="busType">Loại xe</label>
                     <select class="form-select" th:field="*{busType}" th:errorclass="is-invalid">
                         <option th:each="bt : ${busTypes}" th:value="${bt}" th:text="${bt.label}">loại</option>
                     </select>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('busType')}" th:errors="*{busType}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('busType')}" th:text="${@fmt.firstError(#fields.errors('busType'))}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="departureTime">Giờ xuất bến</label>
                     <input class="form-control" type="datetime-local" th:field="*{departureTime}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('departureTime')}" th:errors="*{departureTime}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('departureTime')}" th:text="${@fmt.firstError(#fields.errors('departureTime'))}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="arrivalTime">Giờ đến dự kiến</label>
                     <input class="form-control" type="datetime-local" th:field="*{arrivalTime}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('arrivalTime')}" th:errors="*{arrivalTime}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('arrivalTime')}" th:text="${@fmt.firstError(#fields.errors('arrivalTime'))}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="pickupPoints">Điểm đón <span class="text-soft fw-normal">(mỗi dòng một điểm)</span></label>
                     <textarea class="form-control" th:field="*{pickupPoints}" rows="4" th:errorclass="is-invalid"></textarea>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('pickupPoints')}" th:errors="*{pickupPoints}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('pickupPoints')}" th:text="${@fmt.firstError(#fields.errors('pickupPoints'))}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="dropoffPoints">Điểm trả <span class="text-soft fw-normal">(mỗi dòng một điểm)</span></label>
                     <textarea class="form-control" th:field="*{dropoffPoints}" rows="4" th:errorclass="is-invalid"></textarea>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('dropoffPoints')}" th:errors="*{dropoffPoints}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('dropoffPoints')}" th:text="${@fmt.firstError(#fields.errors('dropoffPoints'))}"></div>
                 </div>
             </div>
 

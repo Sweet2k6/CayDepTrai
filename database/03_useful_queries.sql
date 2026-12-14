@@ -16,3 +16,18 @@ SELECT ticket_type, trip_id, COUNT(*) AS so_ghe FROM seat_locks GROUP BY ticket_
 SELECT appointment_time, full_name, phone, ticket_type, channel, topic, status
 FROM consultations WHERE appointment_time >= SYSDATETIME() ORDER BY appointment_time;
 GO
+
+-- Lich su giao dich thanh toan / hoan tien (doi soat)
+SELECT TOP 30 t.txn_code, b.code AS ma_don, t.txn_type, t.payment_method, t.amount, t.performed_by, t.created_at
+FROM payment_transactions t JOIN bookings b ON b.id = t.booking_id
+ORDER BY t.created_at DESC;
+
+-- Ve da soat hom nay (nhan vien soat ve)
+SELECT code, ticket_type, passenger_count, checked_in_at, checked_in_by
+FROM bookings WHERE checked_in_at >= CAST(GETDATE() AS date) ORDER BY checked_in_at DESC;
+
+-- Tai khoan theo vai tro
+SELECT role, COUNT(*) AS so_tai_khoan FROM app_users GROUP BY role;
+
+-- Cau hoi chatbot chua hieu (de bo sung kho tri thuc)
+SELECT TOP 50 created_at, question, intent FROM chat_logs WHERE matched = 0 ORDER BY created_at DESC;

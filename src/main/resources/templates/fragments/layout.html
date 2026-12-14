@@ -13,6 +13,10 @@
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <link rel="stylesheet" th:href="@{/css/effects.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+    <!-- CSRF token cho cac yeu cau AJAX (chatbot) -->
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
 </head>
 <body>
 
@@ -48,6 +52,11 @@
                        th:classappend="${#strings.startsWith(currentPath ?: '', '/chinh-sach')} ? 'active' : ''">
                         <i class="bi bi-receipt me-1"></i>Giá & chính sách</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/tro-giup}"
+                       th:classappend="${#strings.startsWith(currentPath ?: '', '/tro-giup')} ? 'active' : ''">
+                        <i class="bi bi-chat-dots me-1"></i>Trợ giúp</a>
+                </li>
             </ul>
 
             <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0" th:if="${currentUser == null}">
@@ -71,6 +80,8 @@
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li th:if="${currentUser.admin}"><a class="dropdown-item" th:href="@{/admin}"><i class="bi bi-speedometer2"></i>Trang quản trị</a></li>
+                        <li th:if="${currentUser.staff}"><a class="dropdown-item" th:href="@{/admin}"><i class="bi bi-person-badge"></i>Trang nhân viên</a></li>
+                        <li th:if="${currentUser.staff}"><a class="dropdown-item" th:href="@{/admin/soat-ve}"><i class="bi bi-qr-code-scan"></i>Soát vé</a></li>
                         <li><a class="dropdown-item" th:href="@{/tai-khoan}"><i class="bi bi-person"></i>Tài khoản</a></li>
                         <li><a class="dropdown-item" th:href="@{/don-hang}"><i class="bi bi-ticket-perforated"></i>Vé của tôi</a></li>
                         <li><a class="dropdown-item" th:href="@{/tu-van}"><i class="bi bi-calendar2-check"></i>Lịch tư vấn</a></li>
@@ -125,6 +136,7 @@
             </div>
             <div class="col-6 col-lg-3">
                 <h6>Hỗ trợ</h6>
+                <a th:href="@{/tro-giup}">Trợ giúp & hỏi đáp tự động</a>
                 <a th:href="@{/tu-van}">Đặt lịch hẹn tư vấn</a>
                 <a th:href="@{/chinh-sach}">Bảng giá & chính sách hoàn hủy</a>
                 <a href="/chinh-sach#hoan-huy">Quy định đổi, hủy vé</a>
@@ -148,6 +160,7 @@
     <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/js/app.js}"></script>
     <script th:src="@{/js/effects.js}"></script>
+    <script th:src="@{/js/chatbot.js}" defer></script>
 </th:block>
 
 </body>

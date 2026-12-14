@@ -24,7 +24,7 @@
                 <div class="col-md-3">
                     <label class="form-label" for="trainCode">Mác tàu</label>
                     <input class="form-control text-uppercase" th:field="*{trainCode}" maxlength="8" placeholder="SE1" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('trainCode')}" th:errors="*{trainCode}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('trainCode')}" th:text="${@fmt.firstError(#fields.errors('trainCode'))}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="originStation">Ga đi</label>
@@ -32,7 +32,7 @@
                         <option value="">— Chọn —</option>
                         <option th:each="s : ${stations}" th:value="${s}" th:text="${s}">ga</option>
                     </select>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('originStation')}" th:errors="*{originStation}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('originStation')}" th:text="${@fmt.firstError(#fields.errors('originStation'))}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="destinationStation">Ga đến</label>
@@ -40,22 +40,22 @@
                         <option value="">— Chọn —</option>
                         <option th:each="s : ${stations}" th:value="${s}" th:text="${s}">ga</option>
                     </select>
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('destinationStation')}" th:errors="*{destinationStation}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('destinationStation')}" th:text="${@fmt.firstError(#fields.errors('destinationStation'))}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="distanceKm">Cự ly (km)</label>
                     <input class="form-control" type="number" th:field="*{distanceKm}" min="10" max="2000" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('distanceKm')}" th:errors="*{distanceKm}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('distanceKm')}" th:text="${@fmt.firstError(#fields.errors('distanceKm'))}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="departureTime">Giờ khởi hành</label>
                     <input class="form-control" type="datetime-local" th:field="*{departureTime}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('departureTime')}" th:errors="*{departureTime}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('departureTime')}" th:text="${@fmt.firstError(#fields.errors('departureTime'))}"></div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="arrivalTime">Giờ đến dự kiến</label>
                     <input class="form-control" type="datetime-local" th:field="*{arrivalTime}" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('arrivalTime')}" th:errors="*{arrivalTime}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('arrivalTime')}" th:text="${@fmt.firstError(#fields.errors('arrivalTime'))}"></div>
                 </div>
             </div>
 
@@ -65,27 +65,27 @@
                 <div class="col-6 col-md-4 col-xl">
                     <label class="form-label" for="hardSeatCoaches">Ngồi cứng (80 chỗ)</label>
                     <input class="form-control" type="number" th:field="*{hardSeatCoaches}" min="0" max="8" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('hardSeatCoaches')}" th:errors="*{hardSeatCoaches}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('hardSeatCoaches')}" th:text="${@fmt.firstError(#fields.errors('hardSeatCoaches'))}"></div>
                 </div>
                 <div class="col-6 col-md-4 col-xl">
                     <label class="form-label" for="softSeatCoaches">Ngồi mềm (64 chỗ)</label>
                     <input class="form-control" type="number" th:field="*{softSeatCoaches}" min="0" max="8" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('softSeatCoaches')}" th:errors="*{softSeatCoaches}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('softSeatCoaches')}" th:text="${@fmt.firstError(#fields.errors('softSeatCoaches'))}"></div>
                 </div>
                 <div class="col-6 col-md-4 col-xl">
                     <label class="form-label" for="sleeper6Coaches">Khoang 6 (42 giường)</label>
                     <input class="form-control" type="number" th:field="*{sleeper6Coaches}" min="0" max="8" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('sleeper6Coaches')}" th:errors="*{sleeper6Coaches}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('sleeper6Coaches')}" th:text="${@fmt.firstError(#fields.errors('sleeper6Coaches'))}"></div>
                 </div>
                 <div class="col-6 col-md-4 col-xl">
                     <label class="form-label" for="sleeper4Coaches">Khoang 4 (28 giường)</label>
                     <input class="form-control" type="number" th:field="*{sleeper4Coaches}" min="0" max="8" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('sleeper4Coaches')}" th:errors="*{sleeper4Coaches}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('sleeper4Coaches')}" th:text="${@fmt.firstError(#fields.errors('sleeper4Coaches'))}"></div>
                 </div>
                 <div class="col-6 col-md-4 col-xl">
                     <label class="form-label" for="vip2Coaches">Khoang VIP 2 (14 giường)</label>
                     <input class="form-control" type="number" th:field="*{vip2Coaches}" min="0" max="8" th:errorclass="is-invalid">
-                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('vip2Coaches')}" th:errors="*{vip2Coaches}"></div>
+                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('vip2Coaches')}" th:text="${@fmt.firstError(#fields.errors('vip2Coaches'))}"></div>
                 </div>
             </div>
 
