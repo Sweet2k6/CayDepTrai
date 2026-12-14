@@ -1091,3 +1091,7 @@ a.board-row:hover, a.board-row:focus-visible { background: rgba(255, 255, 255, .
   .route-art .rail-line { stroke-dashoffset: 0; }
 }
 .min-w-0 { min-width: 0; }
+
+.demo-login { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-top: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.demo-login:hover, .demo-login:focus-visible { border-color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); outline: none; }
+.demo-login i { font-size: 1.1rem; color: var(--ink); }

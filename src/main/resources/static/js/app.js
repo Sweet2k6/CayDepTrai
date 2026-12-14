@@ -439,3 +439,16 @@
     });
   });
 })();
+
+/* Trang dang nhap: bam tai khoan dung thu de dien san va dang nhap ngay */
+(function () {
+  document.querySelectorAll(".demo-login").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var form = document.querySelector("form[action$='/dang-nhap']") || document.querySelector("main form");
+      if (!form) return;
+      form.querySelector("[name=email]").value = btn.getAttribute("data-email");
+      form.querySelector("[name=password]").value = btn.getAttribute("data-pass");
+      if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    });
+  });
+})();
